@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTLForge Explorer — Bittensor 11 Hardware RTL Optimization Subnet</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #161f30;
+      --border: #233047;
+      --text: #e5edf8;
+      --muted: #8ea0ba;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --indigo: #6366f1;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      padding: 20px 24px 48px;
+    }
+    .container { max-width: 1440px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .brand h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.72rem; font-family: var(--mono);
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14); color: var(--cyan); border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+    .brand p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, button {
+      font-family: var(--sans); font-size: 0.86rem; border-radius: 8px;
+      padding: 9px 14px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text);
+    }
+    button.primary {
+      background: linear-gradient(135deg, #059669, #0891b2);
+      border-color: transparent; font-weight: 600; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button.primary:hover { opacity: 0.94; transform: translateY(-1px); }
+    button.primary:disabled { opacity: 0.55; cursor: wait; transform: none; }
+    #live-status { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+    }
+    .kpi .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi .value { font-size: 1.55rem; font-weight: 700; margin-top: 6px; font-family: var(--mono); }
+    .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .emerald { color: var(--emerald); }
+    .cyan { color: var(--cyan); }
+    .amber { color: var(--amber); }
+    .rose { color: var(--rose); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 1020px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 18px;
+    }
+    .card h2 {
+      font-size: 0.98rem; font-weight: 600; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card h2 span.hint { font-size: 0.75rem; font-weight: 400; color: var(--muted); font-family: var(--mono); }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; font-size: 0.8rem; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .chart-box { width: 100%; height: 240px; }
+    svg text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+
+    .ppa-list { display: flex; flex-direction: column; gap: 10px; max-height: 290px; overflow-y: auto; padding-right: 4px; }
+    .ppa-row {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; cursor: pointer;
+    }
+    .ppa-row:hover { border-color: var(--cyan); }
+    .ppa-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; font-family: var(--mono); }
+    .bar-track { height: 7px; background: #1e293b; border-radius: 4px; overflow: hidden; margin: 4px 0; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--muted); font-family: var(--mono); }
+
+    .audit-feed { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+    .audit-item {
+      background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.28);
+      border-radius: 8px; padding: 9px 12px; font-size: 0.8rem;
+    }
+    .audit-item .top { display: flex; justify-content: space-between; font-family: var(--mono); margin-bottom: 3px; }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 0.7rem;
+      font-family: var(--mono); font-weight: 600;
+    }
+    .badge-pass { background: rgba(16, 185, 129, 0.16); color: var(--emerald); }
+    .badge-fail { background: rgba(244, 63, 94, 0.16); color: var(--rose); }
+    .badge-dup { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+
+    .table-wrap { max-height: 310px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-family: var(--mono); }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; position: sticky; top: 0; background: var(--panel); }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(6, 182, 212, 0.08); }
+    tbody tr.selected { background: rgba(16, 185, 129, 0.13); }
+
+    .rtl-inspector { margin-top: 18px; }
+    .inspector-meta {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      font-family: var(--mono); font-size: 0.78rem; color: var(--muted);
+      margin-bottom: 12px; padding: 10px 12px; background: var(--panel-2); border-radius: 8px;
+    }
+    .cell-bars { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .cell-chip {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px;
+      padding: 5px 10px; font-family: var(--mono); font-size: 0.75rem;
+    }
+    .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 960px) { .code-grid { grid-template-columns: 1fr; } }
+    .code-pane h3 { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-family: var(--mono); }
+    pre {
+      background: #070a10; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: var(--mono); font-size: 0.74rem; line-height: 1.45;
+      max-height: 360px; overflow: auto; color: #cbd5e1; white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>
+          RTLForge Explorer
+          <span class="pill" id="protocol-pill">Bittensor 11 · btauth/1</span>
+        </h1>
+        <p>Hardware RTL &amp; Embedded Kernel Optimization Subnet — Real Icarus Verilog + Yosys PPA Verification</p>
+      </div>
+      <div class="controls">
+        <select id="family-select" aria-label="Challenge Family">
+          <option value="">Auto (Next Family)</option>
+          <option value="fir_filter">fir_filter (DSP FIR)</option>
+          <option value="mac_tile">mac_tile (Edge-AI INT4/INT8)</option>
+          <option value="crc_engine">crc_engine (GF(2) Parallel CRC)</option>
+          <option value="pid_datapath">pid_datapath (Robotics PID)</option>
+        </select>
+        <button id="run-epoch-btn" class="primary" onclick="runLiveEpoch()">Run Live Epoch</button>
+        <span id="live-status">Ready</span>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Verified Epochs</div>
+        <div class="value cyan" id="kpi-epochs">0</div>
+        <div class="sub" id="kpi-validator">Validator hotkey loading...</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Best PPA Reduction</div>
+        <div class="value emerald" id="kpi-best-ppa">-</div>
+        <div class="sub" id="kpi-best-family">Real Yosys standard cells</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Leading Miner EMA</div>
+        <div class="value emerald" id="kpi-top-ema">-</div>
+        <div class="sub" id="kpi-top-solver">Ready for SetWeights</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Adversarial Attacks Blocked</div>
+        <div class="value rose" id="kpi-blocked">0 / 0</div>
+        <div class="sub">Adversarial EMA weight: <span id="kpi-adv-weight" class="emerald">0.0000</span></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Bittensor On-Chain EMA Weight Convergence <span class="hint">SetWeights(uids, weights)</span></h2>
+        <div class="legend" id="weight-legend"></div>
+        <div class="chart-box" id="weight-chart"></div>
+      </div>
+      <div class="card">
+        <h2>Real Yosys PPA Pareto Comparison <span class="hint">PPA = gates × (1 + 0.15 × depth)</span></h2>
+        <div class="ppa-list" id="ppa-list"></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Epoch Submissions Ledger <span class="hint">Click any row to inspect RTL</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ep</th><th>Family</th><th>UID</th><th>Solver</th><th>Status</th>
+                <th>Gates</th><th>Depth</th><th>PPA</th><th>Epoch Wt</th><th>EMA Wt</th>
+              </tr>
+            </thead>
+            <tbody id="submissions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Anti-Gaming &amp; Security Audit Feed <span class="hint">WL Hash · Security · Sim</span></h2>
+        <div class="audit-feed" id="audit-feed"></div>
+      </div>
+    </section>
+
+    <section class="card rtl-inspector">
+      <h2>
+        Generated Verilog RTL Diff &amp; Yosys Standard-Cell Inspector
+        <span class="hint" id="inspector-title">Select a submission row above</span>
+      </h2>
+      <div class="inspector-meta" id="inspector-meta">Click any epoch/miner submission to compare its synthesized Verilog RTL and Yosys gate breakdown against the reference baseline.</div>
+      <div class="cell-bars" id="cell-bars"></div>
+      <div class="code-grid">
+        <div class="code-pane">
+          <h3 id="base-code-title">Reference Baseline RTL</h3>
+          <pre id="base-code">// Select an epoch submission to view baseline Verilog...</pre>
+        </div>
+        <div class="code-pane">
+          <h3 id="miner-code-title">Miner Submitted RTL</h3>
+          <pre id="miner-code">// Select an epoch submission to view miner Verilog...</pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const UID_COLORS = ["#10b981", "#06b6d4", "#f59e0b", "#f43f5e", "#a855f7"];
+    let telemetry = null;
+    let selectedKey = null;
+
+    function shortHk(hk) {
+      if (!hk) return "-";
+      return hk.length > 14 ? hk.slice(0, 6) + "…" + hk.slice(-5) : hk;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function loadTelemetry() {
+      const resp = await fetch("/api/telemetry");
+      telemetry = await resp.json();
+      renderAll();
+    }
+
+    async function runLiveEpoch() {
+      const btn = document.getElementById("run-epoch-btn");
+      const status = document.getElementById("live-status");
+      const family = document.getElementById("family-select").value || null;
+      btn.disabled = true;
+      status.textContent = "Running live btauth/1 + iverilog + yosys epoch...";
+      try {
+        const resp = await fetch("/api/run-epoch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ family }),
+        });
+        const res = await resp.json();
+        if (!resp.ok) throw new Error(res.detail || "Epoch execution failed");
+        status.textContent = `Epoch ${res.epoch.epoch} (${res.epoch.family}) verified in ${res.elapsed_ms} ms`;
+        await loadTelemetry();
+        selectSubmission(res.epoch.epoch, 0);
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderAll() {
+      if (!telemetry) return;
+      const epochs = telemetry.epochs || [];
+      document.getElementById("protocol-pill").textContent =
+        `Bittensor ${telemetry.bittensor_version || "11"} · ${telemetry.auth_protocol || "btauth/1"}`;
+      document.getElementById("kpi-epochs").textContent = String(epochs.length);
+      document.getElementById("kpi-validator").textContent = "Validator: " + shortHk(telemetry.validator_hotkey);
+
+      // Compute KPIs
+      let bestPct = 0, bestRatio = 1, bestLabel = "No epochs yet";
+      let totalAdv = 0, blockedAdv = 0;
+      const solverNames = {};
+      for (const ep of epochs) {
+        for (const s of ep.submissions) {
+          solverNames[s.uid] = s.solver_name;
+          if (s.verification.passed && !s.is_duplicate && s.verification.ppa_cost) {
+            const pct = (1 - s.verification.ppa_cost / ep.baseline_ppa_cost) * 100;
+            if (pct > bestPct) {
+              bestPct = pct;
+              bestRatio = ep.baseline_ppa_cost / s.verification.ppa_cost;
+              bestLabel = `${ep.family} (ep ${ep.epoch}, ${s.solver_name})`;
+            }
+          }
+          if (String(s.solver_name).startsWith("adversarial")) {
+            totalAdv++;
+            if (s.raw_score === 0) blockedAdv++;
+          }
+        }
+      }
+      document.getElementById("kpi-best-ppa").textContent =
+        epochs.length ? `-${bestPct.toFixed(1)}% (${bestRatio.toFixed(2)}x)` : "-";
+      document.getElementById("kpi-best-family").textContent = bestLabel;
+      document.getElementById("kpi-blocked").textContent = `${blockedAdv} / ${totalAdv}`;
+
+      const finalWeights = telemetry.final_ema_weights || {};
+      const entries = Object.entries(finalWeights).sort((a, b) => b[1] - a[1]);
+      if (entries.length) {
+        const [topUid, topW] = entries[0];
+        document.getElementById("kpi-top-ema").textContent = `${(topW * 100).toFixed(1)}%`;
+        document.getElementById("kpi-top-solver").textContent = `UID ${topUid}: ${solverNames[topUid] || "miner"}`;
+      }
+      const advUid = Object.keys(solverNames).find(u => String(solverNames[u]).startsWith("adversarial"));
+      if (advUid !== undefined && finalWeights[advUid] !== undefined) {
+        document.getElementById("kpi-adv-weight").textContent = Number(finalWeights[advUid]).toFixed(4);
+      }
+
+      renderWeightChart(epochs, solverNames);
+      renderPpaList(epochs);
+      renderSubmissionsTable(epochs);
+      renderAuditFeed(epochs);
+
+      if (!selectedKey && epochs.length) {
+        const lastEp = epochs[epochs.length - 1];
+        selectSubmission(lastEp.epoch, lastEp.submissions[0].uid);
+      } else if (selectedKey) {
+        const [epId, uid] = selectedKey.split(":").map(Number);
+        selectSubmission(epId, uid);
+      }
+    }
+
+    function renderWeightChart(epochs, solverNames) {
+      const legend = document.getElementById("weight-legend");
+      const box = document.getElementById("weight-chart");
+      if (!epochs.length) {
+        legend.innerHTML = "";
+        box.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Click "Run Live Epoch" to start weight convergence.</p>';
+        return;
+      }
+      const uids = [...new Set(epochs.flatMap(e => e.submissions.map(s => s.uid)))].sort((a, b) => a - b);
+      legend.innerHTML = uids.map((uid, i) => {
+        const w = (telemetry.final_ema_weights || {})[String(uid)] ?? 0;
+        return `<span class="legend-item"><span class="dot" style="background:${UID_COLORS[i % UID_COLORS.length]}"></span>UID ${uid} (${escapeHtml(solverNames[uid] || "miner")}): <b>${(w * 100).toFixed(1)}%</b></span>`;
+      }).join("");
+
+      const W = 620, H = 225, padL = 42, padR = 16, padT = 14, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xStep = epochs.length > 1 ? plotW / (epochs.length - 1) : 0;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">`;
+      for (let g = 0; g <= 4; g++) {
+        const yVal = g * 0.25;
+        const y = padT + plotH - yVal * plotH;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-width="1" />`;
+        svg += `<text x="4" y="${y + 4}">${(yVal * 100).toFixed(0)}%</text>`;
+      }
+      epochs.forEach((ep, idx) => {
+        const x = padL + (epochs.length > 1 ? idx * xStep : plotW / 2);
+        svg += `<text x="${x - 8}" y="${H - 8}">E${ep.epoch}</text>`;
+      });
+
+      uids.forEach((uid, i) => {
+        const color = UID_COLORS[i % UID_COLORS.length];
+        const pts = epochs.map((ep, idx) => {
+          const sub = ep.submissions.find(s => s.uid === uid);
+          const yVal = sub ? sub.ema_weight : 0;
+          const x = padL + (epochs.length > 1 ? idx * xStep : plotW / 2);
+          const y = padT + plotH - Math.min(1, yVal) * plotH;
+          return [x, y];
+        });
+        if (pts.length > 1) {
+          const d = pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+          svg += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" />`;
+        }
+        pts.forEach(([x, y]) => {
+          svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${color}" />`;
+        });
+      });
+      svg += "</svg>";
+      box.innerHTML = svg;
+    }
+
+    function renderPpaList(epochs) {
+      const container = document.getElementById("ppa-list");
+      container.innerHTML = [...epochs].reverse().map(ep => {
+        const valid = ep.submissions.filter(s => s.verification.passed && !s.is_duplicate && s.verification.ppa_cost);
+        const maxPpa = Math.max(ep.baseline_ppa_cost, ...valid.map(s => s.verification.ppa_cost));
+        const best = valid.reduce((a, b) => (b.verification.ppa_cost < a.verification.ppa_cost ? b : a), valid[0]);
+        const gainPct = best ? ((1 - best.verification.ppa_cost / ep.baseline_ppa_cost) * 100).toFixed(1) : "0.0";
+        const bars = valid.map(s => {
+          const wPct = Math.max(4, (s.verification.ppa_cost / maxPpa) * 100);
+          const color = UID_COLORS[s.uid % UID_COLORS.length];
+          return `
+            <div class="bar-meta">
+              <span>UID ${s.uid} · ${escapeHtml(s.solver_name)}</span>
+              <span>${s.verification.gate_count}g / ${s.verification.logic_depth}d / PPA ${s.verification.ppa_cost.toFixed(1)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${wPct.toFixed(1)}%;background:${color}"></div></div>
+          `;
+        }).join("");
+        return `
+          <div class="ppa-row" onclick="selectSubmission(${ep.epoch}, ${best ? best.uid : 0})">
+            <div class="ppa-head">
+              <span><b>Epoch ${ep.epoch}</b> · ${escapeHtml(ep.family)}</span>
+              <span class="emerald">-${gainPct}% vs base (${ep.baseline_ppa_cost.toFixed(1)})</span>
+            </div>
+            ${bars}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSubmissionsTable(epochs) {
+      const tbody = document.getElementById("submissions-tbody");
+      const rows = [];
+      for (const ep of [...epochs].reverse()) {
+        for (const s of ep.submissions) {
+          const v = s.verification;
+          const key = `${ep.epoch}:${s.uid}`;
+          let statusBadge = `<span class="badge badge-pass">PASS</span>`;
+          if (s.is_duplicate) statusBadge = `<span class="badge badge-dup">DUP(0)</span>`;
+          else if (!v.passed) statusBadge = `<span class="badge badge-fail">FAIL:${escapeHtml(v.stage_failed || "err")}</span>`;
+          rows.push(`
+            <tr data-key="${key}" class="${selectedKey === key ? "selected" : ""}" onclick="selectSubmission(${ep.epoch}, ${s.uid})">
+              <td>${ep.epoch}</td>
+              <td>${escapeHtml(ep.family)}</td>
+              <td>${s.uid}</td>
+              <td>${escapeHtml(s.solver_name)}</td>
+              <td>${statusBadge}</td>
+              <td>${v.gate_count ?? "-"}</td>
+              <td>${v.logic_depth ?? "-"}</td>
+              <td>${v.ppa_cost !== null && v.ppa_cost !== undefined ? v.ppa_cost.toFixed(1) : "-"}</td>
+              <td>${s.normalized_weight.toFixed(3)}</td>
+              <td><b>${s.ema_weight.toFixed(3)}</b></td>
+            </tr>
+          `);
+        }
+      }
+      tbody.innerHTML = rows.join("");
+    }
+
+    function renderAuditFeed(epochs) {
+      const feed = document.getElementById("audit-feed");
+      const items = [];
+      for (const ep of [...epochs].reverse()) {
+        for (const s of ep.submissions) {
+          if (s.is_duplicate) {
+            items.push(`
+              <div class="audit-item">
+                <div class="top">
+                  <span>Epoch ${ep.epoch} · ${escapeHtml(ep.family)} · UID ${s.uid}</span>
+                  <span class="badge badge-dup">WL CLONE HASH -> 0.0</span>
+                </div>
+                <div>Netlist hash <code>${escapeHtml((s.verification.structural_hash || "").slice(0, 14))}…</code> matched earlier submission from <code>${shortHk(s.duplicate_of_hotkey)}</code>. Renamed copycat penalized to 0.0.</div>
+              </div>
+            `);
+          } else if (!s.verification.passed) {
+            items.push(`
+              <div class="audit-item">
+                <div class="top">
+                  <span>Epoch ${ep.epoch} · ${escapeHtml(ep.family)} · UID ${s.uid}</span>
+                  <span class="badge badge-fail">${escapeHtml((s.verification.stage_failed || "ERR").toUpperCase())} BLOCK -> 0.0</span>
+                </div>
+                <div>${escapeHtml((s.verification.error_message || "Verification failed").slice(0, 160))}</div>
+              </div>
+            `);
+          }
+        }
+      }
+      feed.innerHTML = items.length ? items.join("") : '<p style="color:var(--muted);font-size:0.84rem;">No adversarial events recorded yet.</p>';
+    }
+
+    function selectSubmission(epochNum, uid) {
+      if (!telemetry) return;
+      selectedKey = `${epochNum}:${uid}`;
+      document.querySelectorAll("#submissions-tbody tr").forEach(tr => {
+        tr.classList.toggle("selected", tr.dataset.key === selectedKey);
+      });
+      const ep = (telemetry.epochs || []).find(e => e.epoch === epochNum);
+      if (!ep) return;
+      const sub = ep.submissions.find(s => s.uid === uid) || ep.submissions[0];
+      if (!sub) return;
+      const v = sub.verification;
+
+      document.getElementById("inspector-title").textContent =
+        `Epoch ${ep.epoch} · ${ep.family} · UID ${sub.uid} (${sub.solver_name})`;
+
+      const hashBadge = sub.is_duplicate
+        ? `<span class="badge badge-dup">CLONE HASH COLLISION</span>`
+        : (v.passed ? `<span class="badge badge-pass">UNIQUE VERIFIED NETLIST</span>` : `<span class="badge badge-fail">REJECTED (${escapeHtml(v.stage_failed)})</span>`);
+
+      document.getElementById("inspector-meta").innerHTML = `
+        ${hashBadge}
+        <span>Baseline: <b>${ep.baseline_gate_count}g / ${ep.baseline_logic_depth}d / PPA ${ep.baseline_ppa_cost.toFixed(1)}</b></span>
+        <span>Miner: <b>${v.gate_count ?? "-"}g / ${v.logic_depth ?? "-"}d / PPA ${v.ppa_cost !== null && v.ppa_cost !== undefined ? v.ppa_cost.toFixed(1) : "-"}</b></span>
+        <span>Sim: ${v.sim_time_ms}ms · Yosys: ${v.synth_time_ms}ms</span>
+        <span>WL Hash: <code>${escapeHtml((v.structural_hash || "n/a").slice(0, 16))}</code></span>
+      `;
+
+      const cells = v.cell_counts || {};
+      const cellEntries = Object.entries(cells).sort((a, b) => b[1] - a[1]);
+      document.getElementById("cell-bars").innerHTML = cellEntries.length
+        ? cellEntries.map(([k, cnt]) => `<span class="cell-chip"><b>${escapeHtml(k)}</b>: ${cnt}</span>`).join("")
+        : `<span class="cell-chip">No synthesized cells (rejected at ${escapeHtml(v.stage_failed || "prefilter")})</span>`;
+
+      document.getElementById("base-code-title").textContent =
+        `Reference Baseline RTL (${ep.module_name}, ${ep.baseline_gate_count} gates, depth ${ep.baseline_logic_depth})`;
+      document.getElementById("miner-code-title").textContent =
+        `Miner UID ${sub.uid} RTL (${sub.solver_name}, ${v.gate_count ?? "-"} gates, depth ${v.logic_depth ?? "-"})`;
+      document.getElementById("base-code").textContent = ep.baseline_rtl || "// Baseline RTL unavailable";
+      document.getElementById("miner-code").textContent = sub.rtl_code || "// Miner RTL unavailable";
+    }
+
+    loadTelemetry();
+  </script>
+</body>
+</html>

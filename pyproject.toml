@@ -30,6 +30,7 @@ dev = [
 [project.scripts]
 rtlforge-miner = "rtlforge.miner.server:main"
 rtlforge-validator = "rtlforge.validator.validator:main"
+rtlforge-dashboard = "rtlforge.dashboard.app:main"
 
 [tool.setuptools.packages.find]
 include = ["rtlforge*"]
