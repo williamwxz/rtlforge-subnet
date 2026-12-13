@@ -27,7 +27,13 @@ from rtlforge.incentive import (
     score_epoch_submissions,
 )
 from rtlforge.miner.server import create_miner_app
-from rtlforge.miner.solvers import AdversarialSolver, BaselineSolver, BaseSolver, OptimizedSolver
+from rtlforge.miner.solvers import (
+    AdversarialSolver,
+    BaselineSolver,
+    BaseSolver,
+    EvolutionarySolver,
+    OptimizedSolver,
+)
 from rtlforge.protocol import (
     ChallengeFamily,
     EpochTelemetry,
@@ -145,6 +151,7 @@ class RTLForgeValidator:
                         solver_name=solve_resp.solver_name,
                         submitted_at_ns=submitted_at_ns,
                         verification=ver,
+                        rtl_code=solve_resp.rtl_code,
                     )
                 )
         finally:
@@ -168,6 +175,8 @@ class RTLForgeValidator:
             baseline_logic_depth=int(baseline_ver.logic_depth or 0),
             baseline_ppa_cost=float(baseline_ver.ppa_cost),
             baseline_structural_hash=str(baseline_ver.structural_hash or ""),
+            baseline_cell_counts=dict(baseline_ver.cell_counts),
+            baseline_rtl=challenge.baseline_rtl,
             submissions=scored,
         )
 
@@ -234,29 +243,39 @@ def run_local_multi_epoch(
     seed_prefix: str = "0xrtlforge2026_epoch",
     telemetry_out: Path = Path("artifacts/demo_telemetry.json"),
 ) -> dict[str, Any]:
-    """Spin up 3 live FastAPI miners (Optimized, Baseline, Adversarial) and run signed epochs."""
+    """Spin up 4 live FastAPI miners (Evolutionary, Optimized, Baseline, Adversarial) and run signed epochs."""
     val_keypair = make_dev_keypair("//RTLForgeValidator")
-    validator = RTLForgeValidator(signer=val_keypair)
+    validator = RTLForgeValidator(signer=val_keypair, http_timeout_s=25.0)
     allowed = {validator.hotkey_ss58}
 
+    evol_solver = EvolutionarySolver(time_budget_s=3.5)
     opt_solver = OptimizedSolver()
     base_solver = BaselineSolver()
     adv_solver = AdversarialSolver(mode="cycle", copy_source=opt_solver)
 
-    # Query order: Optimized (uid 0), Baseline (uid 1), Adversarial (uid 2) so plagiarism copies
-    # arrive strictly after the original Optimized submission and get flagged as duplicates.
+    # Query order: Evolutionary (uid 0), Optimized (uid 1), Baseline (uid 2), Adversarial (uid 3).
+    # Adversarial plagiarism copies arrive strictly after Optimized and get flagged as duplicates.
     servers = [
         _BackgroundMinerServer(
-            uid=0, dev_uri="//RTLForgeMinerOpt", solver=opt_solver, allowed_validator_hotkeys=allowed
+            uid=0,
+            dev_uri="//RTLForgeMinerEvol",
+            solver=evol_solver,
+            allowed_validator_hotkeys=allowed,
         ),
         _BackgroundMinerServer(
             uid=1,
+            dev_uri="//RTLForgeMinerOpt",
+            solver=opt_solver,
+            allowed_validator_hotkeys=allowed,
+        ),
+        _BackgroundMinerServer(
+            uid=2,
             dev_uri="//RTLForgeMinerBase",
             solver=base_solver,
             allowed_validator_hotkeys=allowed,
         ),
         _BackgroundMinerServer(
-            uid=2,
+            uid=3,
             dev_uri="//RTLForgeMinerAdv",
             solver=adv_solver,
             allowed_validator_hotkeys=allowed,

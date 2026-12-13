@@ -21,6 +21,7 @@ from rtlforge.miner.solvers import (
     AdversarialSolver,
     BaselineSolver,
     BaseSolver,
+    EvolutionarySolver,
     LLMSolver,
     OptimizedSolver,
 )
@@ -34,6 +35,8 @@ def build_solver(solver_kind: str) -> BaseSolver:
         return BaselineSolver()
     if kind == "optimized":
         return OptimizedSolver()
+    if kind == "evolutionary":
+        return EvolutionarySolver()
     if kind == "adversarial_plagiarism":
         return AdversarialSolver(mode="plagiarism", copy_source=OptimizedSolver())
     if kind == "adversarial_plagiarism_baseline":
@@ -128,7 +131,7 @@ def serve(
     port: int = typer.Option(8091, help="Bind port."),
     solver: str = typer.Option(
         "optimized",
-        help="Solver strategy: baseline | optimized | adversarial_plagiarism | adversarial_injection | adversarial_zero | adversarial_cycle | llm",
+        help="Solver strategy: evolutionary | optimized | baseline | adversarial_plagiarism | adversarial_injection | adversarial_zero | adversarial_cycle | llm",
     ),
     wallet_name: str | None = typer.Option(None, help="Bittensor wallet name (omit to use --dev-uri)."),
     wallet_hotkey: str = typer.Option("default", help="Bittensor wallet hotkey name."),

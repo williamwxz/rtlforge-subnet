@@ -71,6 +71,7 @@ class MinerSubmissionRecord(BaseModel):
     raw_score: float = 0.0
     normalized_weight: float = 0.0
     ema_weight: float = 0.0
+    rtl_code: str | None = None
 
 
 class EpochTelemetry(BaseModel):
@@ -85,4 +86,6 @@ class EpochTelemetry(BaseModel):
     baseline_logic_depth: int
     baseline_ppa_cost: float
     baseline_structural_hash: str
+    baseline_cell_counts: dict[str, int] = Field(default_factory=dict)
+    baseline_rtl: str | None = None
     submissions: list[MinerSubmissionRecord]

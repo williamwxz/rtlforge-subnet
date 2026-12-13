@@ -26,6 +26,7 @@ class RawSubmission:
     solver_name: str
     submitted_at_ns: int
     verification: VerificationResult
+    rtl_code: str | None = None
 
 
 def compute_pareto_score(
@@ -75,6 +76,7 @@ def score_epoch_submissions(
                 verification=ver,
                 is_duplicate=False,
                 raw_score=0.0,
+                rtl_code=sub.rtl_code,
             )
             continue
 
@@ -89,6 +91,7 @@ def score_epoch_submissions(
                 is_duplicate=True,
                 duplicate_of_hotkey=existing_owner,
                 raw_score=0.0,
+                rtl_code=sub.rtl_code,
             )
             continue
 
@@ -106,6 +109,7 @@ def score_epoch_submissions(
             verification=ver,
             is_duplicate=False,
             raw_score=raw,
+            rtl_code=sub.rtl_code,
         )
 
     # Preserve UID order in final records and normalize epoch weights.

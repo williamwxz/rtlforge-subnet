@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from rtlforge.challenges import ALL_FAMILIES, generate_challenge
-from rtlforge.miner.solvers import BaselineSolver, LLMSolver, OptimizedSolver
+from rtlforge.miner.solvers import BaselineSolver, EvolutionarySolver, LLMSolver, OptimizedSolver
 from rtlforge.protocol import ChallengeFamily
 from rtlforge.verifier import verify_rtl
 
@@ -57,3 +57,36 @@ def test_llm_solver_fallback_without_api_key(monkeypatch: pytest.MonkeyPatch) ->
     rtl = LLMSolver(api_key=None).solve(ch.public_spec)
     res = verify_rtl(ch, rtl)
     assert res.passed
+
+
+@pytest.mark.parametrize("family", ALL_FAMILIES)
+def test_evolutionary_solver_passes_and_beats_baseline(family: ChallengeFamily) -> None:
+    challenge = generate_challenge(seed="0xevol_bench_2026", epoch=1, family=family)
+    evol = EvolutionarySolver(time_budget_s=5.0)
+    evol_rtl = evol.solve(challenge.public_spec)
+    base_rtl = BaselineSolver().solve(challenge.public_spec)
+
+    res_evol = verify_rtl(challenge, evol_rtl)
+    res_base = verify_rtl(challenge, base_rtl)
+
+    assert res_evol.passed, f"EvolutionarySolver failed {family}: {res_evol.stage_failed} {res_evol.error_message}"
+    assert res_base.passed
+    assert len(evol.last_search_trace) >= 2
+    assert res_evol.ppa_cost is not None and res_base.ppa_cost is not None
+    assert res_evol.ppa_cost < res_base.ppa_cost
+    assert res_evol.structural_hash != res_base.structural_hash
+
+
+def test_evolutionary_solver_beats_optimized_on_prefix_dominated_families() -> None:
+    opt = OptimizedSolver()
+    evol = EvolutionarySolver(time_budget_s=5.0)
+    for fam in ("fir_filter", "pid_datapath"):
+        ch = generate_challenge(seed="0xrtlforge2026_demo_0", epoch=0, family=fam)
+        res_opt = verify_rtl(ch, opt.solve(ch.public_spec))
+        res_evol = verify_rtl(ch, evol.solve(ch.public_spec))
+        assert res_opt.passed and res_evol.passed
+        assert res_evol.ppa_cost is not None and res_opt.ppa_cost is not None
+        assert res_evol.ppa_cost < res_opt.ppa_cost, (
+            f"Expected Evolutionary ({res_evol.ppa_cost}) < Optimized ({res_opt.ppa_cost}) on {fam}"
+        )
+        assert res_evol.structural_hash != res_opt.structural_hash

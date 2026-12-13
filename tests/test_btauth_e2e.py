@@ -120,6 +120,7 @@ def test_local_multi_epoch_e2e_convergence(tmp_path: Path) -> None:
     assert len(summary["epochs"]) == 4
 
     w = summary["final_ema_weights"]
-    assert w["0"] > w["1"] > 0.0
-    assert w["2"] == 0.0
+    assert w["0"] > w["2"] > 0.0
+    assert w["1"] > w["2"] > 0.0
+    assert w["3"] == 0.0
     assert pytest.approx(sum(w.values()), abs=1e-4) == 1.0
