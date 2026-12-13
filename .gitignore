@@ -69,12 +69,13 @@ coverage.xml
 .ruff_cache/
 cover/
 
-# EDA / RTL simulation temporary artifacts
+# EDA / RTL simulation & demo telemetry artifacts
 *.vcd
 *.fst
 *.vvp
 *.lxt*
 obj_dir/
+artifacts/*.json
 
 # Logs & local databases
 *.log
