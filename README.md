@@ -1,41 +1,92 @@
 # RTLForge — Hardware RTL & Embedded Kernel Optimization Subnet
 
-**2026 Bittensor Global Hackathon — Track 1: Build a Subnet**  
-- **Linear Ticket:** WIL-152  
-- **Deadline:** 2027-01-12  
-- **Bittensor SDK:** `11.3.11` native (`FastAPI` + `httpx` + `bittensor.http_auth` `btauth/1` + `bittensor.Subtensor`)
+**2026 Bittensor Global Hackathon · Track 1: Build a Subnet**  
+`Bittensor 11.3.11 Native` · `btauth/1 Signed HTTP` · `Real Icarus Verilog + Yosys PPA Verification` · `Linear: WIL-152`
 
-RTLForge incentivizes miners to synthesize **minimal-area, shallow-depth, bit-exact Verilog RTL** for real-world hardware and embedded kernels (`fir_filter`, `mac_tile`, `crc_engine`, `pid_datapath`). Validators procedurally generate unmemorizable epoch challenges and run a sub-second deterministic 3-stage EDA verification pipeline (`security pre-filter` -> `iverilog/vvp` hidden golden testbench -> `yosys + abc` standard-cell PPA & Weisfeiler-Lehman structural netlist fingerprinting).
+> **The Problem:** Designing minimal-area, shallow-depth, bit-exact Verilog RTL for DSP, Edge-AI NPUs, networking CRCs, and robotics motor controllers takes senior silicon engineers weeks of manual microarchitecture search — while centralized EDA suites cost $500k+/seat/year.  
+> **The RTLForge Solution:** Turn hardware RTL Power-Performance-Area (PPA) optimization into a **permissionless, objectively verified Bittensor 11 subnet**. Miners compete with evolutionary synthesis, parallel-prefix adders, Wallace trees, and LLM-guided RTL search; validators verify functional equivalence and standard-cell PPA deterministically in **<350 ms** using real `iverilog`/`vvp` and `yosys`/`abc`.
 
-## Documentation
+---
 
-- [Mechanism Specification & Track 1 Rubric Alignment](docs/MECHANISM_SPEC.md)
-- [Phase 0 Environment & Testnet Readiness Report](docs/PHASE0_READINESS.md)
+## Architecture
 
-## Quickstart (macOS arm64 / Linux)
+```mermaid
+flowchart LR
+    Chain["Bittensor 11 Subtensor\n(Metagraph · Block Hash · SetWeights)"] --> Val["RTLForge Validator\n(httpx + btauth/1 Signer)"]
+    Val -->|"1. Epoch-seeded ChallengeSpec\n(SR25519 btauth/1 POST /solve)"| M0["UID 0: EvolutionarySolver\n(Local Yosys DSE + Prefix Adders)"]
+    Val -->|"POST /solve (btauth/1)"| M1["UID 1: OptimizedSolver\n(CSD + CSA + Paar XOR CSE)"]
+    Val -->|"POST /solve (btauth/1)"| M2["UID 2: BaselineSolver\n(Behavioral Verilog)"]
+    Val -->|"POST /solve (btauth/1)"| M3["UID 3: AdversarialSolver\n(Clones · $system · Zeroes)"]
+
+    M0 & M1 & M2 & M3 -->|"2. Synthesizable Verilog RTL"| Sec["Stage 0: Static Security Filter\n(Allowlist: $signed/$unsigned only)"]
+    Sec --> Sim["Stage 1: Icarus Verilog + vvp\n(Private 80+ Vector Golden TB)"]
+    Sim --> Synth["Stage 2: Yosys + ABC + LTP\n(Exact Gate Count & Logic Depth)"]
+    Synth --> WL["Stage 3: 4-Round WL Netlist Hash\n(Identifier-Invariant Clone Check)"]
+    WL --> Score["Pareto PPA Curve + EMA Weights\n(Duplicates & Attacks -> 0.0)"]
+    Score -->|"3. bt.SetWeights(uids, weights)"| Chain
+    Score --> Dash["Live Explorer Dashboard\n(rtlforge-dashboard :8080)"]
+```
+
+---
+
+## Real Yosys PPA Benchmark Results (`artifacts/demo_telemetry.json`)
+
+Measured live on Apple Silicon (`arm64`) with **Yosys `0.71+post`** + **Icarus Verilog `13.0`** across 8 epochs (2 full cycles of all 4 hardware families) over real `btauth/1` FastAPI miners (`PPA = gate_count × (1 + 0.15 × logic_depth)`):
+
+| Epoch | Hardware Family | Baseline (`G / D / PPA`) | Optimized (`G / D / PPA`) | Evolutionary (`G / D / PPA`) | Best PPA Gain | Adversary (UID 3) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| 0 | `fir_filter` (DSP FIR) | `1781 / 50 / 15138.5` | `1078 / 51 / 9324.7` | **`1088 / 47 / 8758.4`** | **-42.1% (1.73x)** | `WL CLONE -> 0.0` |
+| 1 | `mac_tile` (Edge-AI MAC) | `1198 / 45 / 9284.5` | `948 / 44 / 7204.8` | **`975 / 40 / 6825.0`** | **-26.5% (1.36x)** | `$system BLOCK -> 0.0` |
+| 2 | `crc_engine` (Parallel CRC) | `52 / 12 / 145.6` | `51 / 5 / 89.2` | **`50 / 5 / 87.5`** | **-39.9% (1.66x)** | `SIM FAIL -> 0.0` |
+| 3 | `pid_datapath` (Robotics PID) | `1591 / 66 / 17341.9` | `1316 / 58 / 12765.2` | **`1372 / 47 / 11044.6`** | **-36.3% (1.57x)** | `WL CLONE -> 0.0` |
+| 4 | `fir_filter` (DSP FIR) | `4384 / 68 / 49100.8` | `2179 / 67 / 24078.0` | **`2240 / 59 / 22064.0`** | **-55.1% (2.23x)** | `$system BLOCK -> 0.0` |
+| 5 | `mac_tile` (Edge-AI MAC) | `3519 / 57 / 33606.4` | `3195 / 54 / 29074.5` | **`3195 / 51 / 27636.8`** | **-17.8% (1.22x)** | `SIM FAIL -> 0.0` |
+| 6 | `crc_engine` (Parallel CRC) | `78 / 10 / 195.0` | `90 / 5 / 157.5` | **`83 / 5 / 145.2`** | **-25.5% (1.34x)** | `WL CLONE -> 0.0` |
+| 7 | `pid_datapath` (Robotics PID) | `941 / 53 / 8422.0` | `895 / 48 / 7339.0` | **`942 / 39 / 6452.7`** | **-23.4% (1.31x)** | `$system BLOCK -> 0.0` |
+
+**Final Converged Bittensor EMA Weights (`SetWeights` payload):**
+- **UID 0 (`evolutionary_yosys_search`):** **`0.4471`** (44.7%)
+- **UID 1 (`optimized_rtl_synth`):** **`0.3533`** (35.3%)
+- **UID 2 (`baseline_behavioral`):** **`0.1996`** (20.0%)
+- **UID 3 (`adversarial_cycle`):** **`0.0000`** (0.0% — 8/8 attacks blocked)
+
+---
+
+## Anti-Gaming Proofs & Bittensor 11 Native (`btauth/1`)
+
+- **Zero Archived v10 Debt:** Built natively on **`bittensor 11.3.11`** (`FastAPI` + `httpx` + `bittensor.http_auth` `btauth/1` + `bt.Client`/`bt.metagraph.fetch` + `bt.Subtensor.execute(bt.SetWeights)`), completely replacing the deprecated `Axon`/`Dendrite`/`Synapse` stack.
+- **Cryptographic Request Integrity:** Every `/solve` request is SR25519-signed with `btauth/1` receiver binding and replay protection (`InMemoryNonceStore`). Unsigned, body-tampered (`BadSignature`), wrong-receiver (`WrongReceiver`), and replayed (`ReplayedRequest`) requests return `401`; unauthorized validator hotkeys return `403`.
+- **Weisfeiler-Lehman Plagiarism Defense:** Renaming every internal wire/reg, injecting comments, or swapping commutative gate inputs yields the **exact same canonical Yosys netlist hash**; only the earliest valid submission keeps full reward while copycats score `0.0`.
+- **Sandboxed EDA Security:** Allowlist-only static pre-filter blocks `$system`, `$fopen`, `$readmem*`, `synopsys translate_off`, `#` timing delays, and `tb_hidden` redefinition before any EDA process spawns.
+
+---
+
+## 3-Command Judge Quickstart
+
+**Prerequisites:** `brew install yosys icarus-verilog` (or `apt-get install yosys iverilog`), Python `3.10–3.14` (`uv` recommended).
 
 ```bash
-# 1. Install native EDA verification binaries
-brew install yosys icarus-verilog
+# Setup editable environment (once)
+uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -e ".[dev]"
 
-# 2. Create Python 3.12 virtualenv & install RTLForge editable
-uv venv .venv --python 3.12
-uv pip install --python .venv/bin/python -e ".[dev]"
-
-# 3. Run full test suite (real iverilog + real yosys + real btauth/1 HTTP)
+# 1. Run full automated verification suite (real iverilog + real yosys + real btauth/1 + dashboard API)
 .venv/bin/pytest -v
 
-# 4. Run 8-epoch live local demo (3 FastAPI miners: Optimized, Baseline, Adversarial)
+# 2. Run 8-epoch 4-miner live benchmark & regenerate artifacts/demo_telemetry.json
 .venv/bin/python scripts/run_demo_epoch.py --epochs 8
+
+# 3. Launch Live Interactive RTLForge Explorer Dashboard (http://127.0.0.1:8080)
+.venv/bin/rtlforge-dashboard --port 8080
 ```
 
-## CLI Entrypoints
+---
 
-```bash
-# Start a Bittensor 11 FastAPI miner authenticated with btauth/1
-.venv/bin/rtlforge-miner --port 8091 --solver optimized
+## Documentation & Deployment Guides
 
-# Run validator in local demo mode or against live Bittensor subtensor
-.venv/bin/rtlforge-validator --mode local --epochs 4
-.venv/bin/rtlforge-validator --mode subtensor --network test --netuid <NETUID> --wallet-name validator --dry-run
-```
+| Document | Purpose |
+| :--- | :--- |
+| [docs/MECHANISM_SPEC.md](docs/MECHANISM_SPEC.md) | Mathematical PPA incentive formula, WL fingerprinting, anti-gaming proofs, Bittensor 11 protocol |
+| [docs/GTM_PITCH.md](docs/GTM_PITCH.md) | Market sizing, dTAO tokenomics, commercial API model, and Mainnet GTM roadmap |
+| [docs/TESTNET_DEPLOY.md](docs/TESTNET_DEPLOY.md) | Exact Bittensor `11.3.11` Localnet Docker & live Testnet `NetUID` deployment commands |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 3-minute HackQuest walkthrough video storyboard |
+| [docs/PHASE0_READINESS.md](docs/PHASE0_READINESS.md) | Day-1 Apple Silicon toolchain, PyPI Bittensor 11 findings, and live Testnet lock-cost audit |

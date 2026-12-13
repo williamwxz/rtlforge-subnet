@@ -1,0 +1,10 @@
+services:
+  subtensor-localnet:
+    image: ghcr.io/raofoundation/subtensor-localnet:latest
+    container_name: rtlforge-subtensor-localnet
+    ports:
+      - "9944:9944"
+      - "9945:9945"
+    environment:
+      - RUST_LOG=info
+    restart: unless-stopped
