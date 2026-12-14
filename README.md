@@ -1,5 +1,9 @@
 # RTLForge — Hardware RTL & Embedded Kernel Optimization Subnet
 
+[![RTLForge CI](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml/badge.svg)](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
+
+**Repository:** [https://github.com/williamwxz/rtlforge-subnet](https://github.com/williamwxz/rtlforge-subnet)  
 **2026 Bittensor Global Hackathon · Track 1: Build a Subnet**  
 `Bittensor 11.3.11 Native` · `btauth/1 Signed HTTP` · `Real Icarus Verilog + Yosys PPA Verification` · `Linear: WIL-152`
 

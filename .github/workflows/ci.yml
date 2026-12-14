@@ -1,0 +1,43 @@
+name: RTLForge CI
+
+on:
+  push:
+    branches: [main, phase0-bootstrap]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Lint + Real EDA (Yosys & Icarus Verilog) + Bittensor 11 Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install native EDA verification binaries (Yosys + Icarus Verilog)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y yosys iverilog
+          yosys -V
+          iverilog -V | head -n 3
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install RTLForge package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          python -c "import bittensor; print('bittensor:', bittensor.__version__)"
+          btcli --version
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run full pytest suite (real iverilog + yosys + btauth/1 + dashboard)
+        run: pytest -v
