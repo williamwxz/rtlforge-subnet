@@ -157,11 +157,13 @@ def run_yosys_synth(
 
         dut_file.write_text(rtl_code, encoding="utf-8")
         # Fixed, deterministic synthesis pass mapping to generic standard cells.
-        # Avoids extra ABC structural retiming randomness; opt_clean removes dead wires.
+        # `rename -hide` anonymizes all non-port internal wire/cell names BEFORE synth/abc so
+        # wire-renaming plagiarism and ABC lexicographical-order grinding produce identical netlists.
         script_file.write_text(
             "\n".join(
                 [
                     f"read_verilog {dut_file}",
+                    "rename -hide",
                     f"synth -top {top_module}",
                     "abc -g AND,OR,XOR,NAND,NOR,XNOR,MUX",
                     "opt_clean",
