@@ -1,9 +1,11 @@
 # RTLForge — Hardware RTL & Embedded Kernel Optimization Subnet
 
 [![RTLForge CI](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml/badge.svg)](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml)
+[![Bittensor Testnet](https://img.shields.io/badge/Bittensor%20Testnet-NetUID%20723%20(Live)-10b981.svg)](docs/TESTNET_PROOF.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 
 **Repository:** [https://github.com/williamwxz/rtlforge-subnet](https://github.com/williamwxz/rtlforge-subnet)  
+**Live Bittensor Testnet Subnet:** **`NetUID 723` (`RTLForge`)** — `state: started`, verified on-chain `SetWeights` (`8662296-0006`, `SubtensorModule.Weights[723, 0] = [(1, 16099), (2, 65535)]`) · [Full Testnet Proof](docs/TESTNET_PROOF.md)  
 **2026 Bittensor Global Hackathon · Track 1: Build a Subnet**  
 `Bittensor 11.3.11 Native` · `btauth/1 Signed HTTP` · `Real Icarus Verilog + Yosys PPA Verification` · `Linear: WIL-152`
 
@@ -33,9 +35,12 @@ flowchart LR
 
 ---
 
-## Real Yosys PPA Benchmark Results (`artifacts/demo_telemetry.json`)
+## Live Bittensor Testnet Proof (`NetUID 723`) vs. Local Benchmark
 
-Measured live on Apple Silicon (`arm64`) with **Yosys `0.71+post`** + **Icarus Verilog `13.0`** across 8 epochs (2 full cycles of all 4 hardware families) over real `btauth/1` FastAPI miners (`PPA = gate_count × (1 + 0.15 × logic_depth)`):
+RTLForge is verified at **three independent levels** (strictly separated):
+1. **Live Bittensor Testnet (`wss://test.finney.opentensor.ai:443`, `NetUID 723`):** Registered at block `8662190` (`8662190-0007`), identity set (`RTLForge`), emissions started (`8662199-0006`), 3 neurons registered (`UID 0` owner, `UID 1` validator/peer, `UID 2` evolutionary miner), live `pid_datapath` epoch scored **-43.0% PPA (`13534.25 -> 7719.00`)**, and `SetWeights` finalized (`8662296-0006`, `SubtensorModule.Weights[723, 0] = [(1, 16099), (2, 65535)]`). Verify live: `btcli --network test subnet show 723`. See [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md).
+2. **Docker Subtensor Localnet (`netuid=2`):** Full 5-neuron local chain E2E with real Yuma Consensus alpha emissions (`UID 2 Evolutionary 1.740β > UID 3 Optimized 1.637β > UID 4 Baseline 0.722β`). See [docs/LOCALNET_PROOF.md](docs/LOCALNET_PROOF.md).
+3. **Local 8-Epoch 4-Miner Benchmark (`artifacts/demo_telemetry.json`):** Measured live on Apple Silicon (`arm64`) with **Yosys `0.71+post`** + **Icarus Verilog `13.0`** across 8 epochs (2 full cycles of all 4 hardware families) over real `btauth/1` FastAPI miners (`PPA = gate_count × (1 + 0.15 × logic_depth)`):
 
 | Epoch | Hardware Family | Baseline (`G / D / PPA`) | Optimized (`G / D / PPA`) | Evolutionary (`G / D / PPA`) | Best PPA Gain | Adversary (UID 3) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -89,8 +94,9 @@ uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -e ".[de
 
 | Document | Purpose |
 | :--- | :--- |
-| [docs/MECHANISM_SPEC.md](docs/MECHANISM_SPEC.md) | Mathematical PPA incentive formula, WL fingerprinting, anti-gaming proofs, Bittensor 11 protocol |
+| [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) | **Live Bittensor Testnet `NetUID 723` proof** (finalized extrinsics, `SetWeights`, metagraph & judge commands) |
 | [docs/LOCALNET_PROOF.md](docs/LOCALNET_PROOF.md) | Verified Docker Subtensor Localnet on-chain proof (`RegisterSubnet`, `StartCall`, `SetWeights`, Yuma alpha emissions) |
+| [docs/MECHANISM_SPEC.md](docs/MECHANISM_SPEC.md) | Mathematical PPA incentive formula, WL fingerprinting, anti-gaming proofs, Bittensor 11 protocol |
 | [docs/GTM_PITCH.md](docs/GTM_PITCH.md) | Market sizing, dTAO tokenomics, commercial API model, and Mainnet GTM roadmap |
 | [docs/TESTNET_DEPLOY.md](docs/TESTNET_DEPLOY.md) | Exact Bittensor `11.3.11` Localnet Docker & live Testnet `NetUID` deployment commands |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 3-minute HackQuest walkthrough video storyboard |
