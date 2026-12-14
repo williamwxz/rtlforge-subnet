@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from rtlforge.verifier.fingerprint import compute_structural_hash
+from rtlforge.verifier.security import strip_verilog_comments
 
 LTP_LENGTH_RE = re.compile(r"Longest topological path in .*?\(length=(\d+)\)")
 LATCH_CELL_RE = re.compile(r"latch", re.IGNORECASE)
@@ -127,6 +128,17 @@ def run_iverilog_sim(
         return SimResult(passed=True, error=None, elapsed_ms=elapsed_ms)
 
 
+def _canonicalize_verilog_layout(rtl_code: str) -> str:
+    """Strip comments and normalize all whitespace onto a canonical single-line layout.
+
+    Verilog-2001 is free-form once comments are removed (and directives are pre-filtered).
+    Normalizing layout ensures comments, blank lines, and line-wrapping cannot shift
+    line numbers embedded in Yosys's private `$dut.v:<line>$...` internal IDs.
+    """
+    no_comments = strip_verilog_comments(rtl_code)
+    return " ".join(no_comments.split()) + "\n"
+
+
 def run_yosys_synth(
     rtl_code: str,
     top_module: str,
@@ -155,21 +167,22 @@ def run_yosys_synth(
         netlist_file = tmp_path / "netlist.json"
         script_file = tmp_path / "synth.ys"
 
-        dut_file.write_text(rtl_code, encoding="utf-8")
+        dut_file.write_text(_canonicalize_verilog_layout(rtl_code), encoding="utf-8")
         # Fixed, deterministic synthesis pass mapping to generic standard cells.
-        # `rename -hide` anonymizes all non-port internal wire/cell names BEFORE synth/abc so
-        # wire-renaming plagiarism and ABC lexicographical-order grinding produce identical netlists.
+        # Relative `dut.v` + comment/whitespace normalization + `rename -hide` guarantees
+        # temp-dir paths, comments, line numbers, and internal wire names cannot alter
+        # Yosys/ABC netlist synthesis or structural hashes across OS/Yosys versions.
         script_file.write_text(
             "\n".join(
                 [
-                    f"read_verilog {dut_file}",
+                    "read_verilog dut.v",
                     "rename -hide",
                     f"synth -top {top_module}",
                     "abc -g AND,OR,XOR,NAND,NOR,XNOR,MUX",
                     "opt_clean",
-                    f"tee -q -o {stat_file} stat -json",
-                    f"tee -q -o {ltp_file} ltp",
-                    f"write_json {netlist_file}",
+                    "tee -q -o stat.json stat -json",
+                    "tee -q -o ltp.txt ltp",
+                    "write_json netlist.json",
                 ]
             )
             + "\n",
