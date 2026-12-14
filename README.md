@@ -90,6 +90,7 @@ uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -e ".[de
 | Document | Purpose |
 | :--- | :--- |
 | [docs/MECHANISM_SPEC.md](docs/MECHANISM_SPEC.md) | Mathematical PPA incentive formula, WL fingerprinting, anti-gaming proofs, Bittensor 11 protocol |
+| [docs/LOCALNET_PROOF.md](docs/LOCALNET_PROOF.md) | Verified Docker Subtensor Localnet on-chain proof (`RegisterSubnet`, `StartCall`, `SetWeights`, Yuma alpha emissions) |
 | [docs/GTM_PITCH.md](docs/GTM_PITCH.md) | Market sizing, dTAO tokenomics, commercial API model, and Mainnet GTM roadmap |
 | [docs/TESTNET_DEPLOY.md](docs/TESTNET_DEPLOY.md) | Exact Bittensor `11.3.11` Localnet Docker & live Testnet `NetUID` deployment commands |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 3-minute HackQuest walkthrough video storyboard |

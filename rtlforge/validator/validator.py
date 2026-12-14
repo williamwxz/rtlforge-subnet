@@ -188,13 +188,18 @@ class _BackgroundMinerServer:
         self,
         *,
         uid: int,
-        dev_uri: str,
         solver: BaseSolver,
         allowed_validator_hotkeys: set[str],
+        dev_uri: str | None = None,
+        hotkey_ss58: str | None = None,
     ) -> None:
         self.uid = uid
-        self.keypair = make_dev_keypair(dev_uri)
-        self.hotkey = resolve_hotkey_ss58(self.keypair)
+        if hotkey_ss58 is not None:
+            self.keypair = None
+            self.hotkey = hotkey_ss58
+        else:
+            self.keypair = make_dev_keypair(dev_uri)
+            self.hotkey = resolve_hotkey_ss58(self.keypair)
         self.solver = solver
         self.port = _find_free_port()
         self.url = f"http://127.0.0.1:{self.port}"
@@ -317,7 +322,10 @@ def run_local_multi_epoch(
 
 
 def _discover_subtensor_targets(
-    network: str, netuid: int, validator_hotkey: str
+    network: str,
+    netuid: int,
+    validator_hotkey: str,
+    axon_host_override: str | None = None,
 ) -> tuple[str, list[MinerTarget]]:
     """Fetch current block hash seed & active miner endpoints via Bittensor 11 metagraph."""
 
@@ -333,10 +341,20 @@ def _discover_subtensor_targets(
     for neuron in meta.neurons:
         if neuron.hotkey == validator_hotkey:
             continue
-        axon_url = bt.metagraph._axon_endpoint(neuron.axon) if neuron.axon else None
+        if not neuron.axon:
+            continue
+        axon_url = (
+            neuron.axon
+            if isinstance(neuron.axon, str)
+            else bt.metagraph._axon_endpoint(neuron.axon)
+        )
         if not axon_url:
             continue
-        if not axon_url.startswith(("http://", "https://")):
+        if axon_host_override:
+            # Preserve exact on-chain port while routing localnet TEST-NET-2 IPs to localhost.
+            port = int(getattr(neuron.axon, "port", 0) or axon_url.rsplit(":", 1)[-1])
+            axon_url = f"http://{axon_host_override}:{port}"
+        elif not axon_url.startswith(("http://", "https://")):
             axon_url = f"http://{axon_url}"
         targets.append(
             MinerTarget(uid=int(neuron.uid), hotkey=str(neuron.hotkey), url=axon_url, label="live")
@@ -352,6 +370,7 @@ def run_subtensor_epoch(
     wallet_hotkey: str,
     wallet_path: str | None = None,
     dry_run: bool = True,
+    axon_host_override: str | None = None,
     telemetry_out: Path = Path("artifacts/subtensor_telemetry.json"),
 ) -> dict[str, Any]:
     """Run one live Bittensor 11 subtensor validation epoch and optionally submit SetWeights."""
@@ -359,20 +378,36 @@ def run_subtensor_epoch(
     if wallet_path:
         wallet_kwargs["path"] = wallet_path
     wallet = bt.Wallet(**wallet_kwargs)
-    validator = RTLForgeValidator(signer=wallet)
+    validator = RTLForgeValidator(signer=wallet, http_timeout_s=25.0)
 
-    seed, targets = _discover_subtensor_targets(network, netuid, validator.hotkey_ss58)
+    seed, targets = _discover_subtensor_targets(
+        network, netuid, validator.hotkey_ss58, axon_host_override=axon_host_override
+    )
     ep_tel = validator.run_epoch(epoch=0, seed=seed, targets=targets)
     uids, weights = validator.weight_tracker.to_subtensor_payload()
 
     tx_result: str = "dry_run (not submitted)"
+    tx_success: bool | None = None
+    tx_block_hash: str | None = None
+    tx_extrinsic_id: str | None = None
     if not dry_run and uids and any(w > 0.0 for w in weights):
         with bt.Subtensor(network) as sub:
             res = sub.execute(
                 bt.SetWeights(netuid=netuid, uids=uids, weights=weights),
                 wallet=wallet,
             )
-            tx_result = str(res)
+            if not res.success and "CommitReveal" in str(res.error or res.message):
+                res = sub.execute(
+                    bt.CommitWeights(netuid=netuid, uids=uids, weights=weights),
+                    wallet=wallet,
+                )
+            tx_success = bool(res.success)
+            tx_block_hash = res.block_hash
+            tx_extrinsic_id = res.extrinsic_id
+            tx_result = (
+                f"success={res.success} block_hash={res.block_hash} "
+                f"extrinsic_id={res.extrinsic_id} msg={res.message}"
+            )
 
     payload = {
         "mode": "subtensor",
@@ -380,6 +415,9 @@ def run_subtensor_epoch(
         "netuid": netuid,
         "validator_hotkey": validator.hotkey_ss58,
         "dry_run": dry_run,
+        "set_weights_success": tx_success,
+        "set_weights_block_hash": tx_block_hash,
+        "set_weights_extrinsic_id": tx_extrinsic_id,
         "set_weights_result": tx_result,
         "set_weights_payload": {"uids": uids, "weights": [round(w, 6) for w in weights]},
         "epoch": ep_tel.model_dump(),
