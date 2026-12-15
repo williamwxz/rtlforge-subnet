@@ -428,7 +428,7 @@ def run_subtensor_epoch(
 
 
 def print_summary_table(summary: dict[str, Any]) -> None:
-    """Pretty-print epoch PPA results and EMA weight convergence with Rich."""
+    """Pretty-print epoch proxy results and EMA weight convergence with Rich."""
     table = Table(title="RTLForge Multi-Epoch Verification & Anti-Gaming Summary")
     table.add_column("Epoch", justify="right")
     table.add_column("Family")
@@ -437,7 +437,7 @@ def print_summary_table(summary: dict[str, Any]) -> None:
     table.add_column("Pass")
     table.add_column("Gates", justify="right")
     table.add_column("Depth", justify="right")
-    table.add_column("PPA Cost", justify="right")
+    table.add_column("Proxy cost", justify="right")
     table.add_column("Dup?")
     table.add_column("Epoch Wt", justify="right")
     table.add_column("EMA Wt", justify="right")

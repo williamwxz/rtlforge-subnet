@@ -47,7 +47,7 @@
       background: rgba(6, 182, 212, 0.14); color: var(--cyan); border: 1px solid rgba(6, 182, 212, 0.35);
     }
     .brand p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
-    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .controls { flex-basis: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     select, button {
       font-family: var(--sans); font-size: 0.86rem; border-radius: 8px;
       padding: 9px 14px; border: 1px solid var(--border);
@@ -142,14 +142,17 @@
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px;
       padding: 5px 10px; font-family: var(--mono); font-size: 0.75rem;
     }
+    .code-pane, .grid-2 > .card { min-width: 0; }
     .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 960px) { .code-grid { grid-template-columns: 1fr; } }
     .code-pane h3 { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-family: var(--mono); }
     pre {
       background: #070a10; border: 1px solid var(--border); border-radius: 8px;
       padding: 12px; font-family: var(--mono); font-size: 0.74rem; line-height: 1.45;
-      max-height: 360px; overflow: auto; color: #cbd5e1; white-space: pre;
+      max-height: 360px; overflow: auto; color: #cbd5e1; white-space: pre-wrap; overflow-wrap: anywhere;
     }
+    .grid-2:has(.table-wrap) { grid-template-columns: 1fr; }
+    .table-wrap { overflow-x: auto; }
   </style>
 </head>
 <body>
@@ -160,7 +163,7 @@
           RTLForge Explorer
           <span class="pill" id="protocol-pill">Bittensor 11 · btauth/1</span>
         </h1>
-        <p>Hardware RTL &amp; Embedded Kernel Optimization Subnet — Real Icarus Verilog + Yosys PPA Verification</p>
+        <p>Local benchmark · Icarus Verilog + Yosys generic gates</p>
       </div>
       <div class="controls">
         <select id="family-select" aria-label="Challenge Family">
@@ -182,14 +185,14 @@
         <div class="sub" id="kpi-validator">Validator hotkey loading...</div>
       </div>
       <div class="kpi">
-        <div class="label">Best PPA Reduction</div>
+        <div class="label">Best proxy reduction</div>
         <div class="value emerald" id="kpi-best-ppa">-</div>
-        <div class="sub" id="kpi-best-family">Real Yosys standard cells</div>
+        <div class="sub" id="kpi-best-family">Yosys generic gates</div>
       </div>
       <div class="kpi">
         <div class="label">Leading Miner EMA</div>
         <div class="value emerald" id="kpi-top-ema">-</div>
-        <div class="sub" id="kpi-top-solver">Ready for SetWeights</div>
+        <div class="sub" id="kpi-top-solver">Local weights</div>
       </div>
       <div class="kpi">
         <div class="label">Adversarial Attacks Blocked</div>
@@ -200,12 +203,12 @@
 
     <section class="grid-2">
       <div class="card">
-        <h2>Bittensor On-Chain EMA Weight Convergence <span class="hint">SetWeights(uids, weights)</span></h2>
+        <h2>EMA Weight Convergence <span class="hint">Local · off-chain</span></h2>
         <div class="legend" id="weight-legend"></div>
         <div class="chart-box" id="weight-chart"></div>
       </div>
       <div class="card">
-        <h2>Real Yosys PPA Pareto Comparison <span class="hint">PPA = gates × (1 + 0.15 × depth)</span></h2>
+        <h2>Generic-gate cost <span class="hint">Proxy = gates × (1 + 0.15 × depth)</span></h2>
         <div class="ppa-list" id="ppa-list"></div>
       </div>
     </section>
@@ -218,7 +221,7 @@
             <thead>
               <tr>
                 <th>Ep</th><th>Family</th><th>UID</th><th>Solver</th><th>Status</th>
-                <th>Gates</th><th>Depth</th><th>PPA</th><th>Epoch Wt</th><th>EMA Wt</th>
+                <th>Gates</th><th>Depth</th><th>Proxy</th><th>Epoch Wt</th><th>EMA Wt</th>
               </tr>
             </thead>
             <tbody id="submissions-tbody"></tbody>
@@ -233,7 +236,7 @@
 
     <section class="card rtl-inspector">
       <h2>
-        Generated Verilog RTL Diff &amp; Yosys Standard-Cell Inspector
+        Verilog comparison &amp; generic gates
         <span class="hint" id="inspector-title">Select a submission row above</span>
       </h2>
       <div class="inspector-meta" id="inspector-meta">Click any epoch/miner submission to compare its synthesized Verilog RTL and Yosys gate breakdown against the reference baseline.</div>
@@ -422,7 +425,7 @@
           return `
             <div class="bar-meta">
               <span>UID ${s.uid} · ${escapeHtml(s.solver_name)}</span>
-              <span>${s.verification.gate_count}g / ${s.verification.logic_depth}d / PPA ${s.verification.ppa_cost.toFixed(1)}</span>
+              <span>${s.verification.gate_count}g / ${s.verification.logic_depth}d / Proxy ${s.verification.ppa_cost.toFixed(1)}</span>
             </div>
             <div class="bar-track"><div class="bar-fill" style="width:${wPct.toFixed(1)}%;background:${color}"></div></div>
           `;
@@ -520,8 +523,8 @@
 
       document.getElementById("inspector-meta").innerHTML = `
         ${hashBadge}
-        <span>Baseline: <b>${ep.baseline_gate_count}g / ${ep.baseline_logic_depth}d / PPA ${ep.baseline_ppa_cost.toFixed(1)}</b></span>
-        <span>Miner: <b>${v.gate_count ?? "-"}g / ${v.logic_depth ?? "-"}d / PPA ${v.ppa_cost !== null && v.ppa_cost !== undefined ? v.ppa_cost.toFixed(1) : "-"}</b></span>
+        <span>Baseline: <b>${ep.baseline_gate_count}g / ${ep.baseline_logic_depth}d / Proxy ${ep.baseline_ppa_cost.toFixed(1)}</b></span>
+        <span>Miner: <b>${v.gate_count ?? "-"}g / ${v.logic_depth ?? "-"}d / Proxy ${v.ppa_cost !== null && v.ppa_cost !== undefined ? v.ppa_cost.toFixed(1) : "-"}</b></span>
         <span>Sim: ${v.sim_time_ms}ms · Yosys: ${v.synth_time_ms}ms</span>
         <span>WL Hash: <code>${escapeHtml((v.structural_hash || "n/a").slice(0, 16))}</code></span>
       `;

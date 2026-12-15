@@ -1,87 +1,58 @@
-# RTLForge — HackQuest Submission Draft (2026 Bittensor Global Hackathon)
+# RTLForge submission kit
 
-> **Draft Status:** Prepared for owner review prior to manual submission. **NOT submitted** to HackQuest; **NO mainnet deployment**; **ZERO private keys or mnemonics** included anywhere.
+[2026 Bittensor Global Hackathon](https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon) · Prepared for review. No submission or video publication is implied.
 
----
+## Form fields
 
-## 1. Basic Submission Metadata
+| Field | Copy |
+| --- | --- |
+| Project | RTLForge |
+| Track | Track 1 — Build a Subnet |
+| Tagline | Miners compete to design smaller circuits. Validators test their Verilog and score the resulting logic. |
+| Repository and setup | https://github.com/williamwxz/rtlforge-subnet |
+| Testnet NetUID | 723 |
+| Deployment evidence | https://github.com/williamwxz/rtlforge-subnet/blob/main/docs/TESTNET_PROOF.md |
+| Written pitch | https://github.com/williamwxz/rtlforge-subnet/blob/main/docs/GTM_PITCH.md |
+| Technical documentation | https://github.com/williamwxz/rtlforge-subnet/blob/main/docs/MECHANISM_SPEC.md |
+| Technology | Python, Bittensor 11.3.11, signed HTTP (btauth/1), FastAPI, Icarus Verilog, Yosys and ABC |
+| License | MIT |
 
-- **Project Name:** RTLForge — Hardware RTL & Embedded Kernel Optimization Subnet
-- **Track:** Track 1: Build a Subnet (2026 Bittensor Global Hackathon)
-- **One-Line Tagline:** Decentralized hardware Verilog RTL Power-Performance-Area (PPA) optimization on Bittensor 11 with sub-second deterministic Icarus Verilog + Yosys verification and Weisfeiler-Lehman anti-plagiarism.
-- **Public GitHub Repository:** `https://github.com/williamwxz/rtlforge-subnet`
-- **License:** MIT (`LICENSE`)
-- **Live Bittensor Testnet NetUID:** **`723`** (`RTLForge`, `state: started`, `pool emission: on`, `wss://test.finney.opentensor.ai:443`)
-- **Demo Video Artifact (local, playable 1080p H.264/AAC MP4):** `artifacts/rtlforge_demo_3min.mp4` (storyboard in `docs/DEMO_SCRIPT.md`, reproducible via `scripts/build_demo_video.py`)
-- **Interactive Explorer Dashboard:** Launch locally in 1 command via `.venv/bin/rtlforge-dashboard --port 8080`
+## Short description
 
----
+RTLForge helps hardware teams choose which circuit designs to take into physical layout. Miners submit different ways to implement the same function in Verilog. A validator tests each design, rejects matching copies and scores the number and depth of logic gates. On one motor controller challenge, the winning design cut this proxy cost by 43%. Bittensor testnet subnet 723 recorded the validator’s vote.
 
-## 2. Problem & Solution
+## Prototype and results
 
-### Problem
-Edge-AI NPUs, robotics motor controllers, FPGA networking pipelines, and RISC-V SoCs rely on tightly optimized Verilog RTL datapaths. Discovering minimal-gate, shallow-depth, bit-exact microarchitectures (CSD constant recoding, symmetric FIR pre-addition, parallel-prefix Sklansky/Kogge-Stone adders, Carry-Save Wallace trees, GF(2) Paar XOR factoring) takes senior hardware engineers weeks, while legacy commercial EDA suites cost $250k–$1M+/year per team.
+A robotics engineer may have several ways to compute the same motor command. Which version deserves a costly layout run? RTLForge lets solver authors try different approaches under a common test. For example, one design uses multiplication while another combines shifts and additions. The dashboard lets engineers compare the source, gate breakdown and reasons for rejection.
 
-### Solution
-**RTLForge** converts hardware RTL PPA optimization into a **native Bittensor 11.3.11 subnet**. Each epoch, validators procedurally generate unmemorizable hardware specs across 4 real-world kernel families (`fir_filter`, `mac_tile`, `crc_engine`, `pid_datapath`) and evaluate miner RTL deterministically in **<350 ms** using real open-source EDA binaries:
-1. **Stage 0 (Static Security Filter):** Allowlists only `$signed`/`$unsigned`; blocks `$system`, `$fopen`, `$readmem*`, `synopsys translate_off`, `#` timing delays, and `tb_hidden` redefinition before spawning any subprocess.
-2. **Stage 1 (Icarus Verilog + `vvp`):** Compiles and simulates miner RTL against a private 80+ vector corner-case + fuzzed golden testbench (`tb_hidden.v`). Any mismatch -> `0.0`.
-3. **Stage 2 (Yosys + ABC + LTP):** Canonicalizes Verilog layout (`rename -hide` + relative `dut.v`), synthesizes to standard logic cells (`AND,OR,XOR,NAND,NOR,XNOR,MUX`), rejects inferred latches, and measures exact `gate_count` ($G$), longest topological path `logic_depth` ($D$), and composite PPA cost $C_{\text{PPA}} = G \cdot (1 + 0.15 \cdot D)$.
-4. **Stage 3 (4-Round Weisfeiler-Lehman Netlist Fingerprint):** Computes a whitespace-, comment-, path-, line-, and identifier-invariant SHA-256 structural graph hash over the synthesized gate netlist; within an epoch, earliest timestamp wins while renamed clones score `0.0`.
+Icarus Verilog checks outputs on generated inputs. Yosys and ABC map passing designs to generic gates. Cost equals gate count × (1 + 0.15 × logic depth). Failed designs and later matches to a structural fingerprint score zero. Other scores use the baseline cost divided by the candidate cost, raised to 2.5 and bounded between 0.05 and 25. Bittensor gives participating solvers a shared registry and validators a public way to record relative weights.
 
----
+On one testnet PID controller, the reference used 1,259 gates at depth 65. Evolutionary search found 996 gates at depth 45. Proxy cost fell from 13,534.25 to 7,719.00. The resulting normalized weights were 19.72% for the baseline and 80.28% for search. This is one example. Simulation samples inputs, and the proxy measures neither physical power, timing nor area.
 
-## 3. Bittensor 11 Native Engineering (`btauth/1`)
+One operator ran all three neurons on one machine. The two miners communicated over localhost. The UID 1 validator wallet acted as the baseline miner and was inside the 100-block rate limit. UID 2 ran evolutionary search. Owner UID 0 signed SetWeights transaction 8662296-0006. The recorded weights were [(1, 16099), (2, 65535)]. This demonstrates a finalized vote. No testnet miner payout or independent operator participation was demonstrated.
 
-Because Bittensor 11 removed the archived v10 `Axon`/`Dendrite`/`Synapse` stack, RTLForge is built cleanly on **`bittensor 11.3.11`**:
-- **Miners (`FastAPI`):** Expose `/health` and `/solve`, enforcing genuine `bittensor.http_auth.verify` (`btauth/1` SR25519 signatures over method, path, raw body SHA-256, receiver binding, timestamp freshness, and `InMemoryNonceStore` replay protection) plus validator hotkey allowlists.
-- **Validators (`httpx` + `bittensor.Subtensor` / `bt.metagraph.fetch`):** Sign `/solve` requests via `bittensor.http_auth.sign`, execute deterministic EDA verification, compute bounded baseline-relative Pareto rewards $S_i = \operatorname{clip}((C_{\text{base}} / C_i)^{2.5}, 0.05, 25.0)$ with EMA smoothing ($\alpha = 0.35$), and submit `bt.SetWeights` (with `bt.CommitWeights` fallback when commit-reveal is active).
+## Written go-to-market pitch
 
----
+Start with robotics teams choosing a motor controller implementation. Publish a reproducible benchmark in open hardware communities and invite engineers to compare solver output with their existing designs. Run both through the same physical layout flow and see whether engineers would keep the proposed rewrite. If the gain survives, test a paid comparison report per public design. Measure engineer time saved, verification cost and repeat use before expanding to more challenges or considering mainnet. Customer demand and pricing remain untested.
 
-## 4. Strictly Separated Verification Evidence
+## Prior work disclosure
 
-### A. Verified Live Bittensor Testnet (`wss://test.finney.opentensor.ai:443`, `NetUID 723`)
-- **Finalized On-Chain Lifecycle:**
-  - `RegisterSubnet`: `NetUID 723` at block `8662190` (`extrinsic 8662190-0007`, `block_hash 0xf93cd9cb94fe7aa80b2edc0bdc72dbb704b58b412551359082062d33469189fc`, `1.000 tTAO`).
-  - `SetSubnetIdentity`: `RTLForge` + `https://github.com/williamwxz/rtlforge-subnet` (`8662193-0007`).
-  - `StartCall`: Emissions activated (`8662199-0006`, `state: started`, `pool emission: on`).
-  - Registered neurons (3/256):
-    - `UID 0` (`rtlforge_owner`, `5DFNdnNtPnwRd8yq7J4Jh6bDFEyxcypBKEmUqd4BJqEXvin9`, `7,326.76 Τ` stake)
-    - `UID 1` (`rtlforge_validator`, `5Dkyvefr9uwxDxdBrpPHaaJ1379HkQJzveDc674UqCWCSTz1`, `BurnedRegister 8662246-0008`, `AddStake 0.35 tTAO 8662256-0010` -> `493.60 Τ` stake, `ServeAxon 8662292-0006`)
-    - `UID 2` (`rtlforge_miner`, `5EeFFifM37RC1DgJYRupr2yZcmAMqYJs7DnihutNB6xvZS34`, `BurnedRegister 8662250-0009`, `ServeAxon 8662259-0007`)
-- **Live Epoch Attribution & On-Chain vs. Local Boundary:**
-  - **Weight submitter:** `UID 0` (`rtlforge_owner` hotkey `5DFNdnNt...`) signed and submitted finalized `SetWeights` at **`8662296-0006`** (`block_hash 0x64bd6e39d5de4c332bedcc8d509a240d7aeb701d1baf75ecdefead5c50c974cb`). Staked validator `UID 1` was still inside the 100-block `WeightsSetRateLimit` after registration at block `8662246` (`SubtensorModule.Weights[723, 1] = []`), so `UID 0` (registered at block `8662190`) executed validation and scored `UID 1` and `UID 2`.
-  - **On-chain vs. local:** Metagraph discovery (`bt.metagraph.fetch(client, 723)`), registrations, staking, `ServeAxon`, and `SetWeights` ran across live Testnet. Because the workstation is behind NAT, local FastAPI `btauth/1` miners ran on `127.0.0.1:{51388, 51043}` (using `axon_host_override="127.0.0.1"` with real Testnet SR25519 hotkeys), and off-chain EDA verification (`iverilog` + `yosys`) ran locally as in production.
-  - **Exact Score-to-Weight Translation (`pid_datapath_e0_043b024300`):**
-    - `UID 1` (`BaselineSolver`): `1259g / 65d / PPA 13534.25` -> $S_1 = 1.000000$ -> $w_1 = 0.197206$ -> `u16 16099`
-    - `UID 2` (`EvolutionarySolver`): `996g / 45d / PPA 7719.00` (**-43.0% / 1.75x**) -> $S_2 = (13534.25 / 7719.00)^{2.5} = 4.070829$ -> $w_2 = 0.802794$ -> `u16 65535`
-    - **Direct chain storage readback:** `SubtensorModule.Weights[723, 0] = [(1, 16099), (2, 65535)]`.
-  - **Judge Verification:** `btcli --network test subnet show 723` and `btcli --network test subnet metagraph 723` (full details in `docs/TESTNET_PROOF.md`).
+The initial scaffold came from RaoFoundation’s Bittensor subnet template (539b77c). The project replaced its legacy networking stack. Hackathon work in this repository includes four challenge generators, solvers, signed miner and validator services, the verifier, scoring, dashboard, localnet testing and NetUID 723 deployment. The project uses existing Bittensor and open-source hardware tools.
 
-### B. Verified Docker Subtensor Localnet (`netuid=2`)
-- Full 5-neuron local chain E2E (`./scripts/localnet_e2e.sh`, `ghcr.io/raofoundation/subtensor-localnet:latest` `linux/arm64`) finalized `SetWeights` (`231-0002`), verified `SubtensorModule.Weights[2, 1] = [(2, 65535), (3, 61658), (4, 27202)]`, and confirmed live Yuma Consensus alpha emissions at block `237`: `UID 2 Evolutionary (1.740β) > UID 3 Optimized (1.637β) > UID 4 Baseline (0.722β)` (`docs/LOCALNET_PROOF.md`).
+## Evidence notes for the presenter
 
-### C. Local Automated Suite, Ubuntu CI & 8-Epoch 4-Miner Benchmark
-- **Tests & CI:** `24/24 pytest` passing and `0 ruff errors` locally on macOS `arm64` and on GitHub Actions `ubuntu-26.04` with real apt `yosys` + `iverilog`.
-- **Local 8-Epoch Benchmark (`artifacts/demo_telemetry.json`, 4 miners across all 4 families):**
-  - `EvolutionarySolver` achieved **-17.8% to -55.1% (1.22x–2.23x)** composite PPA reduction vs `BaselineSolver`, converging EMA weights to `UID 0 Evolutionary = 0.4471`, `UID 1 Optimized = 0.3533`, `UID 2 Baseline = 0.1996`, and `UID 3 Adversarial = 0.0000` (8/8 plagiarism, `$system`, and zero-output attacks blocked).
+- **Video v2** is the private file `artifacts/rtlforge_demo_v2.mp4`, 2:29 (148.9 seconds), 1080p H.264/AAC. It uses synthetic narration, captions, a real browser recording and dated graphics summarizing read-only queries. [Viewing guide](DEMO_SCRIPT.md).
+- **Testnet** on 14 December 2026 recorded 7,326.76 subnet alpha for UID 0. UID 1 spent 0.35 tTAO on stake and held 493.60 subnet alpha at block 8,662,302. The [later read-only check](TESTNET_PROOF.md) confirmed the recorded weights. Pool emission being on does not establish a miner payout.
+- **Local dashboard** uses different IDs. UID 0 runs search. The video adds a ninth local round to eight saved rounds. The selected design took 49.63 ms for simulation and 308.33 ms for synthesis, about 0.36 s combined. The full four-miner round took 2.4023 s. Timings vary. Its moving averages stay off chain.
+- **Testing** recorded 24 local tests passing. The [CI workflow](../.github/workflows/ci.yml) selects `ubuntu-latest`. Check the [run for the submitted revision](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml).
+- **Docker localnet** has its own [emission evidence](LOCALNET_PROOF.md) on NetUID 2.
 
----
+## Owner checklist
 
-## 5. Commercial Viability, dTAO Sustainability & Mainnet Roadmap (Summary of `docs/GTM_PITCH.md`)
+The [public rules](https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon) list an overview and track, open-source repository with setup and working prototype, demo, Track 1 testnet deployment and NetUID, plus a short written pitch or deck. The stated deadline is **12 January 2027 at 23:59 UTC+8** (07:59 Pacific). The signed-in form may have additional fields or limits.
 
-- **Target Market:** Fabless Edge-AI/robotics silicon startups, open-source RISC-V/TinyTapeout/CHIPS Alliance teams already using Yosys/OpenLane, and FPGA/networking teams optimizing low-latency datapaths.
-- **Commercial Demand -> dTAO Alpha Sink:** Paid pay-per-kernel RTL optimization API ($2–$50/kernel bounty) and enterprise private-spec lanes route API revenue to subnet alpha demand, aligning emissions with real hardware engineering value.
-- **Post-Hackathon Roadmap:** (1) Yosys SAT-based formal equivalence (`equiv_induct`) for exhaustive $2^N$ proof of correctness; (2) sequential/pipelined AXI-Stream & RISC-V kernels + OpenLane/Sky130 post-PnR scoring; (3) gVisor/Firecracker sandboxed validators and Mainnet launch.
-
----
-
-## 6. Pre-Submission Checklist (For Owner Review)
-
-- [x] Public MIT-licensed GitHub repo (`https://github.com/williamwxz/rtlforge-subnet`) with green Ubuntu CI
-- [x] Live Bittensor Testnet `NetUID 723` registered, activated, identified, with finalized `SetWeights` (`docs/TESTNET_PROOF.md`)
-- [x] Localnet on-chain Yuma emissions proof (`docs/LOCALNET_PROOF.md`)
-- [x] Playable 3-minute 1080p demo video verified (`artifacts/rtlforge_demo_3min.mp4`)
-- [x] Zero secrets, private keys, mnemonics, or wallet files in repo or docs
-- [ ] Owner reviews draft & video, uploads video (YouTube/Loom/HackQuest), and performs manual HackQuest submission
+- [ ] Confirm registration, eligibility, team name and roster (1–5 members, one team and project per participant). Check proposal and working-prototype checkpoint status in HackQuest.
+- [ ] Confirm any additional pre-existing work or awards and update the README and form together if needed.
+- [ ] Listen to the full video, especially “RTLForge” at 0:02 and “Verilog” at 1:05. Supply a judge-accessible demo file or URL in the format the form accepts and test access signed out.
+- [ ] Recheck `btcli --network test subnet show 723` on submission day. Confirm public repository links, CI and prototype instructions.
+- [ ] Paste the fields, disclosure and written pitch. Complete any account-only fields, review the preview and submit through HackQuest. Save the confirmation.

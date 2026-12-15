@@ -19,6 +19,9 @@ def test_dashboard_routes_and_live_yosys_epoch(tmp_path: Path) -> None:
         assert r_index.status_code == 200
         assert "RTLForge Explorer" in r_index.text
         assert "/api/run-epoch" in r_index.text
+        assert "Local · off-chain" in r_index.text
+        assert "Proxy = gates × (1 + 0.15 × depth)" in r_index.text
+        assert "On-Chain EMA" not in r_index.text
 
         # 2. Health endpoint
         r_health = client.get("/api/health")

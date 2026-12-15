@@ -43,13 +43,13 @@ def main() -> int:
     )
     print_summary_table(summary)
 
-    # Print per-epoch PPA comparison table across Baseline, Optimized, and Evolutionary.
-    cmp_table = Table(title="Per-Epoch PPA Reduction (Baseline vs Optimized vs Evolutionary)")
+    # Print per-epoch proxy comparison table across Baseline, Optimized, and Evolutionary.
+    cmp_table = Table(title="Per-Epoch Proxy Cost Reduction (Baseline vs Optimized vs Evolutionary)")
     cmp_table.add_column("Epoch", justify="right")
     cmp_table.add_column("Family")
-    cmp_table.add_column("Baseline (G / D / PPA)", justify="right")
-    cmp_table.add_column("Optimized (G / D / PPA)", justify="right")
-    cmp_table.add_column("Evolutionary (G / D / PPA)", justify="right")
+    cmp_table.add_column("Baseline (G / D / Proxy)", justify="right")
+    cmp_table.add_column("Optimized (G / D / Proxy)", justify="right")
+    cmp_table.add_column("Evolutionary (G / D / Proxy)", justify="right")
     cmp_table.add_column("Best Gain", justify="right")
     cmp_table.add_column("Adversary Outcome")
 

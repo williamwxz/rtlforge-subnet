@@ -21,12 +21,12 @@
 
 ---
 
-## 2. Live Yosys PPA Verification & On-Chain Weights (`netuid=2`)
+## 2. Local Yosys proxy Verification & On-Chain Weights (`netuid=2`)
 
-- **Challenge:** `crc_engine_e0_b8dd59ac8d` (`crc_engine`, baseline `65 gates / 14 depth / PPA 201.5`)
-- **Validator Discovery:** Live `bt.metagraph.fetch(client, 2)` discovered all 3 miner hotkeys and advertised ports (`198.51.100.1:{63422, 63497, 63581}`), queried each over SR25519 `btauth/1` signed HTTP, verified functional equivalence in `iverilog/vvp` + synthesized PPA in `yosys/abc`, and submitted `bt.SetWeights` on-chain.
+- **Challenge:** `crc_engine_e0_b8dd59ac8d` (`crc_engine`, baseline `65 gates / 14 depth / proxy 201.5`)
+- **Validator Discovery:** Live `bt.metagraph.fetch(client, 2)` discovered all 3 miner hotkeys and advertised ports (`198.51.100.1:{63422, 63497, 63581}`), queried each over SR25519 `btauth/1` signed HTTP, checked simulation vectors in `iverilog/vvp` + measured generic-gate proxy cost in `yosys/abc`, and submitted `bt.SetWeights` on-chain.
 
-| UID | Role / Solver | Public Hotkey (SS58) | Yosys (`G / D / PPA`) | Submitted Weight | On-Chain `Weights[2, 1]` (`u16`) | Post-Tempo Alpha Stake (Block 237) |
+| UID | Role / Solver | Public Hotkey (SS58) | Yosys (`G / D / proxy`) | Submitted Weight | On-Chain `Weights[2, 1]` (`u16`) | Post-Tempo Alpha Stake (Block 237) |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: |
 | `0` | Subnet Owner (`//Alice`) | `5FBy7nNZZ3gBHSPdNQh8msKHxG1yf9pzrCDrnSXphZhJug2P` | — | — | — | `9.092010076β` (`vpermit=True`) |
 | `1` | RTLForge Validator | `5E1VgK4vkeGcrfmHqwYbn8JywBpDUsi8RAYAMLndFTk577oZ` | — | — | — | `75.603182431β` (`vpermit=True`) |
@@ -38,4 +38,4 @@
 ```text
 SubtensorModule.Weights[2, 1] = [(2, 65535), (3, 61658), (4, 27202)]
 ```
-Yuma Consensus immediately distributed real on-chain alpha emissions in exact proportion to verified silicon PPA (`UID 2: 1.740β > UID 3: 1.637β > UID 4: 0.722β`). All ephemeral `/tmp/rtlforge-localnet-wallets` and Docker containers were cleanly torn down after verification.
+The Docker localnet recorded post-tempo alpha stakes in the same order as the submitted weights (`UID 2: 1.740β > UID 3: 1.637β > UID 4: 0.722β`). This is separate from testnet 723 and provides no evidence of a testnet payout. All ephemeral `/tmp/rtlforge-localnet-wallets` and Docker containers were cleanly torn down after verification.

@@ -75,7 +75,7 @@ Copy the `rtlforge_owner` coldkey SS58 address and request **≥ 2.5 tTAO** (1.0
 
 ### Step 6 — Run Live Validator & Submit On-Chain Weights (`SetWeights`)
 ```bash
-# Dry-run first to verify metagraph discovery, btauth/1 signing, and Yosys PPA scoring:
+# Dry-run first to verify metagraph discovery, btauth/1 signing, and Yosys generic-gate proxy scoring:
 .venv/bin/rtlforge-validator \
   --mode subtensor --network test --netuid <NETUID> \
   --wallet-name rtlforge_validator --wallet-hotkey default \
