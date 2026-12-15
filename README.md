@@ -1,9 +1,24 @@
 # RTLForge
 
 [![RTLForge CI](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml/badge.svg)](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml)
-[MIT license](LICENSE) · [Testnet 723 evidence](docs/TESTNET_PROOF.md) · [Written pitch](docs/GTM_PITCH.md) · [2:29 demo guide](docs/DEMO_SCRIPT.md)
+[MIT license](LICENSE) · [Testnet 723 evidence](docs/TESTNET_PROOF.md) · [Written pitch](docs/GTM_PITCH.md) · [V3 demo guide · 2:47](docs/DEMO_SCRIPT.md)
 
-**Which circuit should a robotics team take into physical layout?** Several Verilog implementations can calculate the same motor command. RTLForge lets competing programs propose designs and checks them against a common reference. Engineers can compare the code, see why a design failed and shortlist candidates for more expensive physical tests.
+**Which circuit should a hardware team take into layout?** RTLForge lets miners propose Verilog designs for the same job. A validator checks the answers and ranks the resulting logic. An engineer can inspect the code and shortlist designs before paying for physical layout.
+
+## FIR filter · 15 December 2026 UTC
+
+On [Bittensor Testnet 723](docs/TESTNET_PROOF.md), the owner validator (UID 0) finalized **`8664249-0006`** for UID 2 alone. One operator ran both registered miners on localhost with [release 69e95b6](https://github.com/williamwxz/rtlforge-subnet/commit/69e95b621f6a432cf3ca72bd6cccb669613a6b61). Signed commitments, reveals, design checks and scoring stayed off chain. The chain recorded the vote. No miner payout was demonstrated.
+
+| Registered miner | Generic gates | Depth | Proxy cost | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| UID 1 · matched reference | 1,599 | 56 | 15,030.6 | 0% |
+| UID 2 · search | 1,133 | 46 | 8,950.7 | 100% |
+
+**40.45% lower proxy cost on one filter.** Two inputs shared a coefficient of −254. Adding them first lets the circuit share a multiplication. Both the source and the exact gates scored passed the same 4,197 sampled inputs per design. This does not prove all-input correctness or measure physical power, timing or area.
+
+The [private V3 demo guide](docs/DEMO_SCRIPT.md) distinguishes this vote from a separate four-miner local replay. In the dashboard **UID 0 runs search and UID 2 is the baseline**. The replay sends no vote.
+
+In a [separate experiment](docs/DIVERSITY_RESULTS.md), adding three programs under one operator improved the best proxy cost on 40 of 48 held-out tasks, averaging 17.7% including eight ties. A central selector with the same candidates matched every result. The experiment shows value in more methods without establishing a network cost advantage.
 
 ## Local comparison on one motor controller
 
@@ -35,25 +50,25 @@ python3.12 -m venv .venv
 .venv/bin/rtlforge-dashboard --port 8080 --telemetry artifacts/judge.json
 ```
 
-Open [the dashboard](http://127.0.0.1:8080), select **pid_datapath**, then press **Run Live Epoch**. Watch the verified count increase from eight to nine. Click a passing row to inspect both Verilog implementations. Inspect the audit feed for a rejected submission. Use only trusted local miners in this prototype.
+Open [the dashboard](http://127.0.0.1:8080), select **fir_filter** and press **Run Live Epoch** for a new local challenge. Click a passing row to compare the Verilog and inspect the audit feed. To reproduce the V3 filter parameters, use the [fresh dashboard and fixed seed instructions](docs/DEMO_SCRIPT.md#replay-the-filter-locally) instead. Use only trusted local miners.
 
-For the separate five-miner comparison, run `.venv/bin/python -m experiments.competition.hardened` on the pinned build. The [v2 walkthrough](docs/DEMO_SCRIPT.md) shows a four-miner round lasting 2.4023 seconds. Simulation and synthesis of the selected design took 49.63 ms and 308.33 ms respectively. These are sample timings. The [CI configuration](.github/workflows/ci.yml) runs Ruff and pytest on `ubuntu-latest`.
+For the separate five-miner PID comparison, run `.venv/bin/python -m experiments.competition.hardened` on the pinned build. The [CI workflow](.github/workflows/ci.yml) runs Ruff and pytest on Ubuntu.
 
 ## What Bittensor adds
 
-Different solver authors can compete without sharing how they search. A validator sends a common task over signed HTTP, checks submissions locally, then can publish relative weights against registered identities. The current local validator adds 4,096 fresh private samples and deterministic boundaries. Only designs that pass and beat the reference qualify. The three cheapest distinct costs receive ranked credit, shared across matching fingerprints. The local validator [freezes signed commitments](docs/SEALED_ROUNDS.md) before requesting any source. Three identities that know the same design in advance can still take 75% of its credit against one honest claimant. The finalized vote and private V2 predate these changes. The sealed protocol has only been tested locally. See the [mechanism and limitations](docs/MECHANISM_SPEC.md).
+Different solver authors can compete without sharing how they search. A validator sends a common task over signed HTTP, checks submissions locally, then can publish relative weights against registered identities. The current local validator adds 4,096 fresh private samples and deterministic boundaries. Only designs that pass and beat the reference qualify. The three cheapest distinct costs receive ranked credit, shared across matching fingerprints. The local validator [freezes signed commitments](docs/SEALED_ROUNDS.md) before requesting any source. Three identities that know the same design in advance can still take 75% of its credit against one honest claimant. The December 15 vote used this policy with a single trusted validator. See the [mechanism and limitations](docs/MECHANISM_SPEC.md).
 
 | Environment | What was demonstrated |
 | --- | --- |
-| [Bittensor testnet 723](docs/TESTNET_PROOF.md) | On 14 Dec 2026 one operator ran all three neurons on one machine. Both miners used localhost. UID 1 was the validator wallet acting as baseline and was rate limited for 100 blocks. Owner UID 0 signed `8662296-0006` with stored weights `[(1, 16099), (2, 65535)]`. No testnet miner payout was demonstrated. |
+| [Bittensor testnet 723](docs/TESTNET_PROOF.md) | On 15 Dec 2026 UID 0 signed the FIR vote `8664249-0006`. Storage at the finalized block was `[(2, 65535)]`. |
 | [Docker localnet 2](docs/LOCALNET_PROOF.md) | A separate five-neuron chain recorded weights and local alpha emissions. |
 | Local dashboard | Four local miners. UID 0 runs search, 1 optimized, 2 baseline and 3 adversarial. The exponential moving averages (EMA) are off-chain. |
 
 Read the public state with `.venv/bin/btcli --network test subnet show 723`. Registration does not imply continuously available miner endpoints. See the [dated readback](docs/TESTNET_PROOF.md) for storage queries.
 
-## Historical testnet vote on NetUID 723
+## Historical PID vote · 14 December 2026
 
-Only two miners participated in this earlier round. Direct was added later for local comparison.
+UID 0 signed [`8662296-0006`](docs/TESTNET_PROOF.md#historical-pid-vote) with stored weights `[(1, 16099), (2, 65535)]`. UID 1 served as baseline while rate limited. Direct was added later for local comparison.
 
 | Testnet miner | Generic gates | Depth | Proxy cost | Normalized vote |
 | --- | ---: | ---: | ---: | ---: |
@@ -62,7 +77,7 @@ Only two miners participated in this earlier round. Direct was added later for l
 
 Search cut proxy cost by **43.0% on this one controller**. Simulation covers sampled inputs. The solver named Evolutionary tries up to three fixed PID templates. The recorded vote used the old public vectors and clipped scoring.
 
-## Recorded local benchmark
+## Historical local benchmark · superseded V2
 
 The following eight rounds used the previous verifier and scoring rules. They preceded the additional round in v2. G means generic gates and D means logic depth. These figures describe one run. Search has a time budget, and results can vary by host, tool version and run.
 

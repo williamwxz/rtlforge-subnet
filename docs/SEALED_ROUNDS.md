@@ -2,7 +2,7 @@
 
 A miner that waits to see a rival's answer cannot claim it in the same round. **Three identities that know a design in advance can still take 75% of its allocation against one honest co-discoverer.** A valid opening binds particular bytes to a prior commitment under the assumptions below. It cannot establish authorship or independent operation.
 
-This change runs in the local miner, validator and dashboard. The [three-tier scorer](MECHANISM_SPEC.md) and equal split within a fingerprint are unchanged. The [preference experiment](DIVERSITY_RESULTS.md) stays offline. Private V2 and the historical NetUID 723 vote predate this protocol. No deployment, new vote or payout was tested.
+This change runs in the local miner, validator and dashboard. The [three-tier scorer](MECHANISM_SPEC.md) and equal split within a fingerprint are unchanged. The [preference experiment](DIVERSITY_RESULTS.md) stays offline. The controls below ran locally. After the 14 December PID vote, the [15 December FIR round](TESTNET_PROOF.md) used sealed submissions on localhost and finalized the resulting vote on Testnet 723. Only weights went on chain. No miner payout was demonstrated.
 
 ## How a round closes
 

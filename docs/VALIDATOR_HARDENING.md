@@ -1,6 +1,6 @@
 # What the validator now rejects
 
-**Local evidence only.** The [single testnet vote](TESTNET_PROOF.md), [private V2 recording](DEMO_SCRIPT.md) and historical experiments used predictable samples and older scoring. No new vote was sent. The current validator samples behavior. Its decision is neither an equivalence proof nor a payout.
+**Local evidence only.** This experiment sent no vote. The [14 December PID vote](TESTNET_PROOF.md#historical-pid-vote) and superseded V2 used public samples and older scoring. The [15 December FIR vote](TESTNET_PROOF.md) followed sealed local checks with fresh private samples. The current validator samples behavior. Its decision is neither an equivalence proof nor a payout.
 
 ## Testing the circuit that gets scored
 

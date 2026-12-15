@@ -1,5 +1,7 @@
 # Phase 0 Readiness Report — 2026 Bittensor Global Hackathon (Track 1)
 
+> Historical pre-deployment snapshot. For the subsequent registration and both finalized votes see [Testnet 723 evidence](TESTNET_PROOF.md).
+
 - **Linear Ticket:** WIL-152
 - **Deadline:** 2027-01-12
 - **Audit Date:** 2026-12-13

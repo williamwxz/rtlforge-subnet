@@ -1,6 +1,6 @@
 # RTLForge — Subtensor Localnet End-to-End On-Chain Proof
 
-This is a historical localnet run under the previous verifier and scoring rules. The [current policy](VALIDATOR_HARDENING.md) has only been exercised offline and over localhost. Its weights differ.
+This is a historical localnet run under the previous verifier and scoring rules. The [15 December Testnet vote](TESTNET_PROOF.md) followed separate sealed checks on localhost under the newer policy.
 
 **Date:** 2026-12-14  
 **Command:** `./scripts/localnet_e2e.sh` (exit code `0`)  

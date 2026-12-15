@@ -40,12 +40,16 @@ round_weight = claim_score / sum(claim_scores)
 
 No positive scores means zero weights and no submission. Proposals contain only positive current weights. The local EMA display combines 65% previous value and 35% round weight for eligible miners, resets missing or unpaid miners and renormalizes. [Controls and limits](VALIDATOR_HARDENING.md) cover copying, identity inflation and rare errors.
 
-## Historical evidence
+## Recorded votes on NetUID 723
 
-The private V2 and recorded testnet round predate these changes. The old score clipped (reference / cost) ^ 2.5 to [0.05, 25], credited the earliest matching hash and allowed a baseline score of 1. On testnet the recorded run started with a fresh tracker. For costs 13,534.25 and 7,719.00 the raw scores were 1 and 4.070829, giving normalized weights of 19.72% and 80.28%. Scaling relative to the maximum yielded stored integers 16,099 and 65,535. Owner UID 0 signed the vote. No testnet payout is established.
+On [15 December 2026 UTC](TESTNET_PROOF.md), the sealed FIR round used the current rule. Both registered localhost miners passed 4,197 samples on source and mapped gates. UID 1 matched the baseline. UID 2 reduced the proxy cost by 40.45% and took all the weight. One operator ran the miners and validator. Only UID 0’s vote `8664249-0006` went on chain, storing `[(2, 65535)]`.
+
+### Historical PID vote
+
+The superseded V2 recording and 14 December PID vote predate these changes. The old score clipped (reference / cost) ^ 2.5 to [0.05, 25], credited the earliest matching hash and allowed a baseline score of 1. On testnet the recorded run started with a fresh tracker. For costs 13,534.25 and 7,719.00 the raw scores were 1 and 4.070829, giving normalized weights of 19.72% and 80.28%. Scaling relative to the maximum yielded stored integers 16,099 and 65,535. Owner UID 0 signed the vote. No testnet payout is established.
 
 ## Validation and next tests
 
-The [tests](../tests/) exercise authentication, invalid logic, prohibited constructs, renamed copies, solvers and dashboard execution. The [recorded local round](DEMO_SCRIPT.md) took 2.4023 seconds for four miners. Its selected design spent 357.96 ms in simulation and synthesis. Verification time depends on design and host.
+The [tests](../tests/) exercise authentication, invalid logic, prohibited constructs, renamed copies, solvers and dashboard execution. The [V3 local replay](DEMO_SCRIPT.md) took 3.6882 seconds for four miners, with no transaction. Verification time depends on design and host.
 
 Before recruiting independent operators, test multi-validator coordination and durable replay protection, general equivalence checks, stronger execution isolation and cross-validator agreement. The [routed comparison](SHIFT_ADD_RESULTS.md) covers one challenge.

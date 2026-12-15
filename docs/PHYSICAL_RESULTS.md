@@ -17,7 +17,7 @@ All four had **zero final detailed-router DRC errors and zero unconstrained endp
 
 ## Inputs and coverage
 
-Replayed [the recorded testnet example](TESTNET_PROOF.md) offline from base `e31e172e329133ce58dde7ad552790f0776af32a`. The public seed `block_8662294_netuid_723` at epoch 0 gives `pid_datapath_e0_043b024300`. The local eight-epoch demo starts with FIR and uses different seeds.
+Replayed [the 14 December PID example](TESTNET_PROOF.md#historical-pid-vote) offline from base `e31e172e329133ce58dde7ad552790f0776af32a`. The public seed `block_8662294_netuid_723` at epoch 0 gives `pid_datapath_e0_043b024300`. The local eight-epoch demo starts with FIR and uses different seeds.
 
 Three signed 16-bit inputs feed a signed 16-bit output. The Q4.6 gains (10 bits) are Kp 478, Ki 144, Kd 154. Compute `(478*err + 144*err_integ + 154*(err-err_prev)) >>> 6`, then clamp to [−23354, 27487]. The identical [wrapper](../scripts/physical/top.v) captures inputs on edge n and produces the result on edge n+1, one result per cycle after fill. Each layout has 64 sequential cells.
 

@@ -19,25 +19,31 @@
 
 ## Short description
 
-RTLForge helps hardware teams choose which circuit designs to take into physical layout. Miners submit different ways to implement the same function in Verilog. A validator tests each design, groups matching designs and scores the number and depth of logic gates. On one motor controller challenge, the winning design cut this proxy cost by 43%. Bittensor testnet subnet 723 recorded the validator’s vote.
+RTLForge helps hardware teams shortlist circuit designs for layout. Miners compete to implement the same function in Verilog. On one digital filter, search lowered a gate-count and logic-depth proxy by 40.45%. Bittensor Testnet subnet 723 recorded the validator’s vote for the only design that beat the reference.
 
 ## Prototype and results
 
-A robotics engineer may have several ways to compute the same motor command. Which version deserves a costly layout run? RTLForge lets solver authors try different approaches under a common test. For example, one design uses multiplication while another combines shifts and additions. The dashboard lets engineers compare the source, gate breakdown and reasons for rejection.
+A signal-processing engineer can implement a filter in several ways. When two inputs share a coefficient, adding them first can replace two multiplications with one. RTLForge lets an engineer inspect the proposed rewrite, generic gates and audit results before choosing a design for physical testing.
 
-Icarus Verilog checks outputs on generated inputs. Yosys and ABC map passing designs to generic gates. Cost equals gate count × (1 + 0.15 × logic depth). The current local validator adds 4,096 fresh private samples and deterministic boundaries. It accepts one module with the specified ports. Both the source and the exact generic gates being scored must produce the expected answers on the same inputs. This sampled check leaves all-input and post-route correctness open. Only designs that pass and beat the reference qualify. The three cheapest distinct costs receive ranked credit, shared across matching fingerprints. The local validator [freezes signed commitments](SEALED_ROUNDS.md) before requesting any source. Three identities that know the same design in advance can still take 75% of its credit against one honest claimant. The finalized vote and private V2 predate these changes. The sealed protocol has only been tested locally. Bittensor gives participating solvers a shared registry and validators a public way to record relative weights.
+The validator [freezes signed commitments](SEALED_ROUNDS.md) before requesting source code. Late or mismatched submissions earn zero. Icarus checks the Verilog, then Yosys and ABC map it to gates. Both representations must match the same expected outputs. Only passing designs that beat the reference qualify. The three cheapest distinct costs receive ranked credit, shared across matching fingerprints. In 48 replay controls late copies gained nothing. Three coordinated identities that already know a design can still take 75% of its allocation against one honest miner.
 
-On one testnet PID controller, the reference used 1,259 gates at depth 65. A small template sweep called Evolutionary found 996 gates at depth 45. Proxy cost fell from 13,534.25 to 7,719.00. Under the old public tests and clipped scoring, the normalized weights were 19.72% for the baseline and 80.28% for search. This is one example. Simulation samples inputs, and the proxy measures neither physical power, timing nor area.
+On [15 December 2026 UTC](TESTNET_PROOF.md), one operator ran the owner validator and two registered miners on localhost using `69e95b6`. Each source and measured gate graph passed 4,197 inputs including 4,096 fresh private samples. UID 1 matched the reference. UID 2 reduced gates from 1,599 to 1,133 and depth from 56 to 46. Cost = gates × (1 + 0.15 × depth), dropping from 15,030.6 to 8,950.7. These off-chain checks leave all-input correctness and physical power, timing and area open.
 
-One operator ran all three neurons on one machine. The two miners communicated over localhost. The UID 1 validator wallet acted as the baseline miner and was inside the 100-block rate limit. UID 2 ran evolutionary search. Owner UID 0 signed SetWeights transaction 8662296-0006. The recorded weights were [(1, 16099), (2, 65535)]. This demonstrates a finalized vote. No testnet miner payout or independent operator participation was demonstrated.
+Bittensor supplies a shared identity registry and records the vote. UID 0 signed `SetWeights` transaction `8664249-0006`, finalized with `[(2, 65535)]` for UID 2 alone. No miner payout or independent operation was demonstrated.
+
+In a [separate comparison](DIVERSITY_RESULTS.md), three additional programs under one operator improved 40 of 48 tasks. The average proxy gain was 17.7% including eight ties. A central selector matched every result with equal access. A network cost advantage remains unproved.
+
+## Separate PID evidence
+
+The [14 December PID vote](TESTNET_PROOF.md#historical-pid-vote) used older public samples and clipped scoring. Its 43% proxy reduction and split vote belong to that historical controller round.
 
 On [one PID challenge with two placement and routing seeds](SHIFT_ADD_RESULTS.md), Fable’s direct shift-add design met both 3.0 and 1.7 ns targets with the lowest cell area and estimated power among three designs. The template sweep had 27–37 ps more setup margin at 3.0 ns. Direct had 7–9 ps more at 1.7 ns, where the baseline missed setup. The all-input proof covers combinational RTL only. Routed netlists remain unproved. These are predictive, single-corner estimates. A centralized team could also try the same designs.
 
-In a [signed local experiment](VALIDATOR_HARDENING.md), Direct ranked first with 83.17% of the proposed weight. [Four of five PID comparisons](COMPETITION_RESULTS.md) favored Direct against one folded template. [Separate runners](DISTRIBUTED_RESULTS.md) measured overhead, with identical solvers and a faster centralized control. No new testnet vote was sent.
+In a [signed local experiment](VALIDATOR_HARDENING.md), Direct ranked first with 83.17% of the proposed weight. [Four of five PID comparisons](COMPETITION_RESULTS.md) favored Direct against one folded template. [Separate runners](DISTRIBUTED_RESULTS.md) measured overhead, with identical solvers and a faster centralized control. Those comparisons were off chain.
 
 ## Written go-to-market pitch
 
-Start with robotics teams choosing a motor controller implementation. Publish a reproducible benchmark in open hardware communities and invite engineers to compare solver output with their existing designs. Run both through the same physical layout flow and see whether engineers would keep the proposed rewrite. If the gain survives, test a paid comparison report per public design. Measure engineer time saved, verification cost and repeat use before expanding to more challenges or considering mainnet. Customer demand and pricing remain untested.
+Start with a signal-processing team choosing a filter implementation. Publish a reproducible benchmark in open hardware communities and invite engineers to compare solver output with their existing designs. Run both through the same physical layout flow and see whether engineers would keep the proposed rewrite. If the gain survives, test a paid comparison report per public design. Measure engineer time saved, verification cost and repeat use before expanding to more challenges or considering mainnet. Customer demand and pricing remain untested.
 
 ## Prior work disclosure
 
@@ -45,10 +51,9 @@ The initial scaffold came from RaoFoundation’s Bittensor subnet template (539b
 
 ## Evidence notes for the presenter
 
-- **Video v2** is the private file `artifacts/rtlforge_demo_v2.mp4`, 2:29 (148.9 seconds), 1080p H.264/AAC. It uses synthetic narration, captions, a real browser recording and dated graphics summarizing read-only queries. [Viewing guide](DEMO_SCRIPT.md).
-- **Testnet** on 14 December 2026 recorded 7,326.76 subnet alpha for UID 0. UID 1 spent 0.35 tTAO on stake and held 493.60 subnet alpha at block 8,662,302. The [later read-only check](TESTNET_PROOF.md) confirmed the recorded weights. Pool emission being on does not establish a miner payout.
-- **Local dashboard** uses different IDs. UID 0 runs search. The video adds a ninth local round to eight saved rounds. The selected design took 49.63 ms for simulation and 308.33 ms for synthesis, about 0.36 s combined. The full four-miner round took 2.4023 s. Timings vary. Its moving averages stay off chain.
-- **Local testing** recorded 85 passing checks with `pytest -q tests experiments`, including a cross-check against Icarus simulation of the mapped gates in all four families. The [CI workflow](../.github/workflows/ci.yml) selects `ubuntu-latest`. Check the [run for the submitted revision](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml).
+- **[V3](DEMO_SCRIPT.md)** is private, 2:47, 1080p H.264/AAC with synthetic narration and captions. The graphics summarize the recorded vote. The browser footage shows a separate off-chain replay with four local miners and fresh private samples.
+- **Dashboard IDs differ.** Local UID 0 led with 83.92%. Local UID 2 matched the baseline. Local UIDs 1 and 3 shared matching credit at 8.04% each. The displayed reduction rounds to 40.5%.
+- **Checks at the release tree.** The [local suite](SEALED_ROUNDS.md) passed 120 tests and 42 subtests including experiments. [Release CI](https://github.com/williamwxz/rtlforge-subnet/actions/runs/49476486709/job/152309219667) collected 98 tests under `tests/`, with 97 passing, 42 subtests passing and one archived Yosys replay skipped.
 - **Docker localnet** has its own [emission evidence](LOCALNET_PROOF.md) on NetUID 2.
 
 ## Owner checklist
@@ -57,6 +62,6 @@ The [public rules](https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hac
 
 - [ ] Confirm registration, eligibility, team name and roster (1–5 members, one team and project per participant). Check proposal and working-prototype checkpoint status in HackQuest.
 - [ ] Confirm any additional pre-existing work or awards and update the README and form together if needed.
-- [ ] Listen to the full video, especially “RTLForge” at 0:02 and “Verilog” at 1:05. Supply a judge-accessible demo file or URL in the format the form accepts and test access signed out.
-- [ ] Recheck `btcli --network test subnet show 723` on submission day. Confirm the public repository links point to the reviewed revision and check CI and prototype instructions. Local changes are absent from the form links until publication.
+- [ ] Listen to the full video, especially “RTLForge” at 0:02 and “Verilog” at 0:51 and 1:39. Supply a judge-accessible demo file or URL in the format the form accepts and test access signed out.
+- [ ] Recheck `btcli --network test subnet show 723` on submission day. Confirm the public repository links point to the reviewed revision and check CI and prototype instructions.
 - [ ] Paste the fields, disclosure and written pitch. Complete any account-only fields, review the preview and submit through HackQuest. Save the confirmation.

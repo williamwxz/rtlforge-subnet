@@ -1,6 +1,6 @@
 # RTLForge Testnet & Localnet Deployment Guide (Bittensor 11.3.11)
 
-This guide documents the exact, verified **Bittensor `11.3.11`** CLI (`btcli`) and RTLForge commands for deploying a live subnet on **Subtensor Localnet** (Docker) and **Bittensor Testnet** (`wss://test.finney.opentensor.ai:443`) to obtain your **Testnet `NetUID`** for HackQuest Track 1 submission.
+For **read-only verification** of the two finalized votes, use the [NetUID 723 evidence](TESTNET_PROOF.md#verify-the-finalized-block). The setup steps below describe a separate deployment with Bittensor 11.3.11. They can change chain state. They are unnecessary for viewing V3 or replaying the filter locally.
 
 > **Security Rule:** Never store wallet files, mnemonics, or private keys inside this repository. Localnet tests use ephemeral wallets in `/tmp/rtlforge-localnet-wallets`; Testnet wallets stay in `~/.bittensor/wallets/` (gitignored).
 
@@ -61,7 +61,7 @@ Copy the `rtlforge_owner` coldkey SS58 address and request **≥ 2.5 tTAO** (1.0
 .venv/bin/btcli --network test stake add --netuid <NETUID> --wallet rtlforge_validator --wallet-hotkey default --amount 0.5
 ```
 
-The current miner requires one designated validator and the [sealed protocol](SEALED_ROUNDS.md). The historical vote predates it. Use protected transport for any nonlocal use. This version has only been tested on loopback.
+The current miner requires one designated validator and the [sealed protocol](SEALED_ROUNDS.md). The [15 December FIR round](TESTNET_PROOF.md) used registered miners over loopback with one validator, then submitted only the vote to Testnet 723. The 14 December PID round predates sealing. Use protected transport for any nonlocal use.
 
 ### Step 5 — Launch Live `btauth/1` Miner & Publish Its Endpoint
 ```bash
