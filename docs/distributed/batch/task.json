@@ -1,0 +1,271 @@
+[
+  {
+    "data": {
+      "run": "49436614040-1-be1b8a8ec30ad0efce28a32bebb38fcb718f79aa",
+      "issuer": "5DEupKGsPYU8FAVxC8DuRkFTUWX32Rb3J4iS44eJnqJDU8rz",
+      "spec": {
+        "challenge_id": "pid_datapath_e0_043b024300",
+        "epoch": 0,
+        "family": "pid_datapath",
+        "seed": "block_8662294_netuid_723",
+        "module_name": "pid_datapath_e0",
+        "port_declaration": "module pid_datapath_e0 (\n    input  wire signed [15:0] err,\n    input  wire signed [15:0] err_prev,\n    input  wire signed [15:0] err_integ,\n    output wire signed [15:0] ctrl_out\n);",
+        "specification": "Implement a purely combinational 16-bit fixed-point (Q4.6) robotics motor-control PID datapath.\n- Compute exact signed sum: raw = (478 * err) + (144 * err_integ) + (154 * (err - err_prev)).\n- Arithmetic right shift: scaled = raw >>> 6.\n- Saturate `scaled` to signed range [-23354, 27487] to produce 16-bit `ctrl_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+        "parameters": {
+          "data_width": 16,
+          "gain_width": 10,
+          "frac_bits": 6,
+          "kp": 478,
+          "ki": 144,
+          "kd": 154,
+          "out_min": -23354,
+          "out_max": 27487
+        }
+      },
+      "limit_ms": 10000,
+      "origin": {
+        "hostname": "ip-10-0-141-104",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297367092950054
+      }
+    },
+    "signature": "668944ab0ecfb64934a30ac8b675c2c1fbfa24dd2015f9f822bef2a35b387018495befaac91026233bb58d35443cbfd4945da5196fdf711a171899fa3dc5d586"
+  },
+  {
+    "data": {
+      "run": "49436614040-1-be1b8a8ec30ad0efce28a32bebb38fcb718f79aa",
+      "issuer": "5DEupKGsPYU8FAVxC8DuRkFTUWX32Rb3J4iS44eJnqJDU8rz",
+      "spec": {
+        "challenge_id": "fir_filter_e1_70f5855868",
+        "epoch": 1,
+        "family": "fir_filter",
+        "seed": "0xrtlforge2026_demo_1",
+        "module_name": "fir_filter_e1",
+        "port_declaration": "module fir_filter_e1 (\n    input  wire [83:0] x_vec,\n    output wire signed [24:0] y_out\n);",
+        "specification": "Implement a purely combinational 7-tap signed FIR filter.\n- Input `x_vec` packs 7 signed 12-bit samples: x[i] = $signed(x_vec[(i+1)*12-1 : i*12]) for i = 0..6.\n- Integer tap coefficients: [195, 463, -166, 0, -166, 463, 195].\n- Output `y_out` is exact signed 25-bit sum: sum_{i=0}^{6} x[i] * coeff[i].\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+        "parameters": {
+          "taps": 7,
+          "data_width": 12,
+          "coeff_width": 10,
+          "out_width": 25,
+          "coeffs": [
+            195,
+            463,
+            -166,
+            0,
+            -166,
+            463,
+            195
+          ]
+        }
+      },
+      "limit_ms": 10000,
+      "origin": {
+        "hostname": "ip-10-0-141-104",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297367093036968
+      }
+    },
+    "signature": "0ee8d109e51015b23ebfad26ce42ab17a822eb26250fe939766959c11168fb1f40acd73c4a03d25e06100fec2ce350065fe89872bfe90d5cde357807ed41cb84"
+  },
+  {
+    "data": {
+      "run": "49436614040-1-be1b8a8ec30ad0efce28a32bebb38fcb718f79aa",
+      "issuer": "5DEupKGsPYU8FAVxC8DuRkFTUWX32Rb3J4iS44eJnqJDU8rz",
+      "spec": {
+        "challenge_id": "mac_tile_e2_cf38eb0826",
+        "epoch": 2,
+        "family": "mac_tile",
+        "seed": "0xrtlforge2026_demo_2",
+        "module_name": "mac_tile_e2",
+        "port_declaration": "module mac_tile_e2 (\n    input  wire [27:0] a_vec,\n    input  wire [27:0] b_vec,\n    input  wire signed [15:0] bias,\n    output wire signed [15:0] acc_out\n);",
+        "specification": "Implement a purely combinational Edge-AI INT4 7-lane vectorized MAC tile.\n- Inputs `a_vec` and `b_vec` each pack 7 signed 4-bit lanes.\n- Compute signed 16-bit sum: acc = bias + sum_{i=0}^{6} a[i] * b[i].\n- Apply ReLU (clamp negative values to 0) to produce signed 16-bit `acc_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+        "parameters": {
+          "lanes": 7,
+          "input_width": 4,
+          "acc_width": 16,
+          "apply_relu": true,
+          "clamp_max": null
+        }
+      },
+      "limit_ms": 10000,
+      "origin": {
+        "hostname": "ip-10-0-141-104",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297367093080481
+      }
+    },
+    "signature": "9204a3e7289c91220ce82697ccafc29a04fa29df88ae55967bdc596aa2913f4d90daa11f93b6b1939ba992f0384502c96fabb42d99914f992ce49a315ca3d585"
+  },
+  {
+    "data": {
+      "run": "49436614040-1-be1b8a8ec30ad0efce28a32bebb38fcb718f79aa",
+      "issuer": "5DEupKGsPYU8FAVxC8DuRkFTUWX32Rb3J4iS44eJnqJDU8rz",
+      "spec": {
+        "challenge_id": "crc_engine_e3_fe405caab5",
+        "epoch": 3,
+        "family": "crc_engine",
+        "seed": "0xrtlforge2026_demo_3",
+        "module_name": "crc_engine_e3",
+        "port_declaration": "module crc_engine_e3 (\n    input  wire [7:0] crc_in,\n    input  wire [15:0] data_in,\n    output wire [7:0] crc_out\n);",
+        "specification": "Implement a purely combinational MSB-first CRC-8 update engine over 16-bit data.\n- Start state: c = crc_in ^ 0x7f.\n- For i = 15 down to 0: fb = c[7] ^ data_in[i]; c = (c << 1) ^ (fb ? 0xbd : 0).\n- Output: crc_out = c ^ 0x00.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+        "parameters": {
+          "crc_width": 8,
+          "data_width": 16,
+          "poly": 189,
+          "init_xor": 127,
+          "final_xor": 0
+        }
+      },
+      "limit_ms": 10000,
+      "origin": {
+        "hostname": "ip-10-0-141-104",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297367093117623
+      }
+    },
+    "signature": "b41ed928eeb1d3517f2615abeaa2a223e40ebdc8e1c77a7c95def2dd2657506de3f5eb4fe2d6bc11a7a56b9b3cb1a0b94ff2172e6f804f3a8022331cf943df87"
+  },
+  {
+    "data": {
+      "run": "49436614040-1-be1b8a8ec30ad0efce28a32bebb38fcb718f79aa",
+      "issuer": "5DEupKGsPYU8FAVxC8DuRkFTUWX32Rb3J4iS44eJnqJDU8rz",
+      "spec": {
+        "challenge_id": "pid_datapath_e4_7c0ecf41b2",
+        "epoch": 4,
+        "family": "pid_datapath",
+        "seed": "0xrtlforge2026_demo_4",
+        "module_name": "pid_datapath_e4",
+        "port_declaration": "module pid_datapath_e4 (\n    input  wire signed [15:0] err,\n    input  wire signed [15:0] err_prev,\n    input  wire signed [15:0] err_integ,\n    output wire signed [15:0] ctrl_out\n);",
+        "specification": "Implement a purely combinational 16-bit fixed-point (Q4.5) robotics motor-control PID datapath.\n- Compute exact signed sum: raw = (239 * err) + (63 * err_integ) + (177 * (err - err_prev)).\n- Arithmetic right shift: scaled = raw >>> 5.\n- Saturate `scaled` to signed range [-31060, 31895] to produce 16-bit `ctrl_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+        "parameters": {
+          "data_width": 16,
+          "gain_width": 9,
+          "frac_bits": 5,
+          "kp": 239,
+          "ki": 63,
+          "kd": 177,
+          "out_min": -31060,
+          "out_max": 31895
+        }
+      },
+      "limit_ms": 10000,
+      "origin": {
+        "hostname": "ip-10-0-141-104",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297367093152595
+      }
+    },
+    "signature": "baa428d84a26a0fc9c812cf54b8cc807d93b87b8a93cb8bb377d43a135d6f30cc912d6db6c7bb6ecb5bd3667f8ed64b0b01d8ff9cdb59899c3de33aee49f048c"
+  },
+  {
+    "data": {
+      "run": "49436614040-1-be1b8a8ec30ad0efce28a32bebb38fcb718f79aa",
+      "issuer": "5DEupKGsPYU8FAVxC8DuRkFTUWX32Rb3J4iS44eJnqJDU8rz",
+      "spec": {
+        "challenge_id": "fir_filter_e5_fc7579953c",
+        "epoch": 5,
+        "family": "fir_filter",
+        "seed": "0xrtlforge2026_demo_5",
+        "module_name": "fir_filter_e5",
+        "port_declaration": "module fir_filter_e5 (\n    input  wire [95:0] x_vec,\n    output wire signed [28:0] y_out\n);",
+        "specification": "Implement a purely combinational 6-tap signed FIR filter.\n- Input `x_vec` packs 6 signed 16-bit samples: x[i] = $signed(x_vec[(i+1)*16-1 : i*16]) for i = 0..5.\n- Integer tap coefficients: [207, -204, 0, 0, -204, 207].\n- Output `y_out` is exact signed 29-bit sum: sum_{i=0}^{5} x[i] * coeff[i].\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+        "parameters": {
+          "taps": 6,
+          "data_width": 16,
+          "coeff_width": 10,
+          "out_width": 29,
+          "coeffs": [
+            207,
+            -204,
+            0,
+            0,
+            -204,
+            207
+          ]
+        }
+      },
+      "limit_ms": 10000,
+      "origin": {
+        "hostname": "ip-10-0-141-104",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297367093188712
+      }
+    },
+    "signature": "d091fce6dfc4f1d3b07f6bd03bd89d32877e787a61c940abe428af0b918ee86fe2ef7c8618a85a31d7ee6a2e74aa42f9d03ef746e6dee4f003500782bedcb587"
+  },
+  {
+    "data": {
+      "run": "49436614040-1-be1b8a8ec30ad0efce28a32bebb38fcb718f79aa",
+      "issuer": "5DEupKGsPYU8FAVxC8DuRkFTUWX32Rb3J4iS44eJnqJDU8rz",
+      "spec": {
+        "challenge_id": "mac_tile_e6_718edef4ce",
+        "epoch": 6,
+        "family": "mac_tile",
+        "seed": "0xrtlforge2026_demo_6",
+        "module_name": "mac_tile_e6",
+        "port_declaration": "module mac_tile_e6 (\n    input  wire [31:0] a_vec,\n    input  wire [31:0] b_vec,\n    input  wire signed [15:0] bias,\n    output wire signed [15:0] acc_out\n);",
+        "specification": "Implement a purely combinational Edge-AI INT4 8-lane vectorized MAC tile.\n- Inputs `a_vec` and `b_vec` each pack 8 signed 4-bit lanes.\n- Compute signed 16-bit sum: acc = bias + sum_{i=0}^{7} a[i] * b[i].\n- Apply ReLU (clamp negative values to 0), then upper saturation clamp at 127 to produce signed 16-bit `acc_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+        "parameters": {
+          "lanes": 8,
+          "input_width": 4,
+          "acc_width": 16,
+          "apply_relu": true,
+          "clamp_max": 127
+        }
+      },
+      "limit_ms": 10000,
+      "origin": {
+        "hostname": "ip-10-0-141-104",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297367093222566
+      }
+    },
+    "signature": "5c7812da104a36febf59dc46832515c65cd774a91e26bb5f53cd23ae18edc83db5a97ae1902e4f51f4a301feab7acab30ecadd2e084ca2e67d53e8b4b09c088c"
+  },
+  {
+    "data": {
+      "run": "49436614040-1-be1b8a8ec30ad0efce28a32bebb38fcb718f79aa",
+      "issuer": "5DEupKGsPYU8FAVxC8DuRkFTUWX32Rb3J4iS44eJnqJDU8rz",
+      "spec": {
+        "challenge_id": "crc_engine_e7_dd5b02d718",
+        "epoch": 7,
+        "family": "crc_engine",
+        "seed": "0xrtlforge2026_demo_7",
+        "module_name": "crc_engine_e7",
+        "port_declaration": "module crc_engine_e7 (\n    input  wire [7:0] crc_in,\n    input  wire [7:0] data_in,\n    output wire [7:0] crc_out\n);",
+        "specification": "Implement a purely combinational MSB-first CRC-8 update engine over 8-bit data.\n- Start state: c = crc_in ^ 0xe9.\n- For i = 7 down to 0: fb = c[7] ^ data_in[i]; c = (c << 1) ^ (fb ? 0x3b : 0).\n- Output: crc_out = c ^ 0x1c.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+        "parameters": {
+          "crc_width": 8,
+          "data_width": 8,
+          "poly": 59,
+          "init_xor": 233,
+          "final_xor": 28
+        }
+      },
+      "limit_ms": 10000,
+      "origin": {
+        "hostname": "ip-10-0-141-104",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297367093256519
+      }
+    },
+    "signature": "f4f571e704914a983bd1e02ec11c639cb0968e19d726b769f3fc6172121fdb06d06aad16da1038098a867dcca7c395d8d5a57778f2707906f04a60dbf384d284"
+  }
+]

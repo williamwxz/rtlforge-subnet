@@ -1,4 +1,8 @@
-# One PID round across GitHub-hosted VMs
+# Signed competition across GitHub-hosted VMs
+
+[Eight-task batch and centralized control](#eight-tasks-per-runner)
+
+## One PID round
 
 [Workflow and logs](https://github.com/williamwxz/rtlforge-subnet/actions/runs/49435782913) · [Recorded packets and reports](distributed/) · [Runner](../scripts/distributed.py)
 
@@ -78,3 +82,55 @@ The initial local test import failed under the pytest console entry point becaus
 ```
 
 The archived test checks recorded signatures and compares RTL, structural hashes and weights. It trusts the recorded public addresses and reports. Use the workflow logs to check provenance separately. Re-running the judge recomputes verification and scores.
+
+## Eight tasks per runner
+
+[Batch run and logs](https://github.com/williamwxz/rtlforge-subnet/actions/runs/49436614040) · [Signed packets, reports and job records](distributed/batch/) · [Single-case workflow revision](https://github.com/williamwxz/rtlforge-subnet/blob/b3b3e2a42d6e5fa1f14e42e42cbcf0b056317663/.github/workflows/distributed.yml)
+
+**Batching reduced distributed runner time per validated task to 31.875 seconds, about 85% below the earlier single-case run. The central batch still required only 12.375 runner-seconds per task and finished sooner.** Use the central path for speed and cost on these inputs. Separate VMs demonstrate that independently executed solvers can submit work for common verification.
+
+| Path | First decision | Last decision | Tasks/min through last decision | Total runner-seconds | Runner-seconds/task |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Distributed, setup included | 182.4 s | 199.7 s | 2.40 | 255 | 31.875 |
+| Single host, setup included | 72.8 s | 99.6 s | 4.82 | 99 | 12.375 |
+
+The two paths ran concurrently. Aggregate runner time was 354 s over 203 s of workflow wall time. The distributed total sums 33 s for issuance, 62 s for optimized, 85 s for evolutionary and 75 s for the judge. Distributed miner requests took 0.011 s and 16.980 s in total per strategy. Judging took 20.254 s including reference checks. About 162.5 s elapsed outside the longer miner's requests and judging, including setup, queueing, transfers and process overhead. The central path used about 67.9 s outside its warm process through the last decision. The respective job completions were 202 s and 102 s after workflow creation.
+
+First and last are seconds from workflow creation (01:15:34 UTC) to each job's first and last flushed `validated` log, including provisioning. These measure the judge's local decisions. JSON reports are uploaded together after all eight, so no consumer receives a partial artifact. The warm control clock starts inside Python before challenge generation and signing. It reached its first decision in 4.924 s and its last in 31.758 s, including 16.900 s in miner calls and 14.789 s in judging. The control provisioning steps consumed 57 s. The balance of its 99 runner-seconds includes checkout, startup, uploads and cleanup.
+
+The single-case run consumed 212 runner-seconds including a 5.791 s control process on the judge (roughly 206 runner-seconds without that process). Its first and only distributed result took about 161.6 s. Setup on its critical path took 126 s for setup-python plus Tools, counting issuer, slower miner and judge. The single-case run and batch have different task mixes, VM allocations and installation times. Their comparison is descriptive. The control paired with this batch is the direct comparison.
+
+The standard public Linux jobs incurred no expected compute charges. Runner-seconds measure occupied VM time, including overlapping jobs, without billing rounding. Timing is one observation per path. This experiment does not establish recurring latency or throughput under a steady workload.
+
+[Job records](distributed/batch/jobs.json) show 23 s of Python and tool setup for issuance, 49 s for optimized, 54 s for evolutionary and 48 s for judging. The slower miner sets the barrier. That is 125 s of critical-path setup, or 15.625 s allocated per case, and 174 s of aggregate provisioning. Provisioning itself barely changed. Each miner's full response file must be available before the judge can start. This is the main tradeoff for using one transfer per batch.
+
+### Correctness and proxy cost
+
+Each task requires a passing reference and two independently checked submissions. The 16 distributed RTL files matched the corresponding central files byte for byte. In both paths all 16 passed 80 vectors each, with identical structural fingerprints, costs and normalized weights. No structural duplicates were observed. Both paths rejected 16 identical HTTP request replays and 16 resubmitted envelopes apiece. All 26 evolutionary candidate syntheses per path returned costs. Search won six cases. The direct optimizer won both CRC cases, including epoch 3 where score clipping gave both the same weight.
+
+| Epoch | Family | Reference | Optimized | Evolutionary |
+| ---: | --- | ---: | ---: | ---: |
+| 0 | PID | 13,574.55 | 9,093.20 | 6,631.25 |
+| 1 | FIR | 23,020.60 | 13,326.95 | 10,213.95 |
+| 2 | MAC | 10,846.70 | 8,195.00 | 7,656.95 |
+| 3 | CRC | 586.30 | 84.00 | 85.75 |
+| 4 | PID | 17,995.50 | 9,354.80 | 6,472.10 |
+| 5 | FIR | 18,336.00 | 10,125.80 | 8,428.40 |
+| 6 | MAC | 12,734.60 | 10,184.40 | 9,114.00 |
+| 7 | CRC | 77.55 | 41.60 | 44.80 |
+
+### What changed
+
+One issuer, two miners and one judge each provision once. The issuer signs eight tasks. Each miner processes the ordered list and uploads one signed response per task in a single file. The judge waits for both files and checks each case in order. A fifth VM starts independently and runs the same two strategies serially for each case, immediately verifying both before starting the next. This measures the single-host control with its own cold setup and with the process already loaded. Both paths use the same four-vCPU runner class per job, package pins, request budget and correctness checks. The distributed path consumes more VMs.
+
+Epoch 0 retains the Testnet PID input above. Epochs 1 through 7 use `0xrtlforge2026_demo_{epoch}` with decimal epoch, in order FIR, MAC, CRC, PID, FIR, MAC, CRC. All parameters are in [task.json](distributed/batch/task.json). Each signed spec must match the independently regenerated case at its position. Every response must bind to that exact signed task, expected role and identity. Each job creates fresh in-memory identities, one miner key per role across the batch. The control uses a distinct issuer and a separate round suffix. No RTL or synthesis result is cached. Nonce state is local to each miner app. The harness checks both HTTP replay and replay of each signed envelope. It rejects missing slots and cross-case substitutions.
+
+### Repeat the batch
+
+Use commit `be1b8a8ec30ad0efce28a32bebb38fcb718f79aa` and the same environment as above. Append `--batch` to every command in the separate-operator instructions. Use a fresh round ID each time. To reproduce the central computation alone run
+
+```bash
+.venv/bin/python scripts/distributed.py control artifacts/eight --batch
+```
+
+The current branch workflow selects the batch. For a hosted repeat in a public fork push the batch experiment commit to the same dedicated branch name, including its workflow change. The original single-task CLI remains the default without the flag. On the evidence commit, `.venv/bin/python -m pytest -q tests/test_distributed.py` checks the archived files against logged hashes and verifies the signatures and bindings. The tests trust the archived logs. The live job links let reviewers cross-check the records.

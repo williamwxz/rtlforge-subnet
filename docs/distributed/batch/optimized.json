@@ -1,0 +1,194 @@
+[
+  {
+    "data": {
+      "task_hash": "469bce239107244401cefea2902eb9017a8012a049e0ee2368416aff2d4bc343",
+      "role": "optimized",
+      "origin": {
+        "hostname": "ip-10-0-131-232",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297431364250991
+      },
+      "response": {
+        "challenge_id": "pid_datapath_e0_043b024300",
+        "miner_hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "rtl_code": "module pid_datapath_e0 (\n    input  wire signed [15:0] err,\n    input  wire signed [15:0] err_prev,\n    input  wire signed [15:0] err_integ,\n    output wire signed [15:0] ctrl_out\n);\n    wire [26:0] csd_err_0 = ~(({{11{err[15]}}, err} << 3));\n    wire [26:0] csd_err_1 = ({{11{err[15]}}, err} << 7);\n    wire [26:0] csd_err_2 = ({{11{err[15]}}, err} << 9);\n    wire [26:0] csd_err_prev_0 = ~(({{11{err_prev[15]}}, err_prev} << 1));\n    wire [26:0] csd_err_prev_1 = ({{11{err_prev[15]}}, err_prev} << 3);\n    wire [26:0] csd_err_prev_2 = ~(({{11{err_prev[15]}}, err_prev} << 5));\n    wire [26:0] csd_err_prev_3 = ~(({{11{err_prev[15]}}, err_prev} << 7));\n    wire [26:0] csd_err_integ_0 = ({{11{err_integ[15]}}, err_integ} << 4);\n    wire [26:0] csd_err_integ_1 = ({{11{err_integ[15]}}, err_integ} << 7);\n    wire [26:0] csd_bias = 27'd4;\n    wire [26:0] pid_csa_s0_0 = csd_err_0 ^ csd_err_1 ^ csd_err_2;\n    wire [26:0] pid_csa_c0_0 = (((csd_err_0 & csd_err_1) | (csd_err_1 & csd_err_2) | (csd_err_0 & csd_err_2)) << 1);\n    wire [26:0] pid_csa_s0_1 = csd_err_prev_0 ^ csd_err_prev_1 ^ csd_err_prev_2;\n    wire [26:0] pid_csa_c0_1 = (((csd_err_prev_0 & csd_err_prev_1) | (csd_err_prev_1 & csd_err_prev_2) | (csd_err_prev_0 & csd_err_prev_2)) << 1);\n    wire [26:0] pid_csa_s0_2 = csd_err_prev_3 ^ csd_err_integ_0 ^ csd_err_integ_1;\n    wire [26:0] pid_csa_c0_2 = (((csd_err_prev_3 & csd_err_integ_0) | (csd_err_integ_0 & csd_err_integ_1) | (csd_err_prev_3 & csd_err_integ_1)) << 1);\n    wire [26:0] pid_csa_s1_0 = pid_csa_s0_0 ^ pid_csa_c0_0 ^ pid_csa_s0_1;\n    wire [26:0] pid_csa_c1_0 = (((pid_csa_s0_0 & pid_csa_c0_0) | (pid_csa_c0_0 & pid_csa_s0_1) | (pid_csa_s0_0 & pid_csa_s0_1)) << 1);\n    wire [26:0] pid_csa_s1_1 = pid_csa_c0_1 ^ pid_csa_s0_2 ^ pid_csa_c0_2;\n    wire [26:0] pid_csa_c1_1 = (((pid_csa_c0_1 & pid_csa_s0_2) | (pid_csa_s0_2 & pid_csa_c0_2) | (pid_csa_c0_1 & pid_csa_c0_2)) << 1);\n    wire [26:0] pid_csa_s2_0 = pid_csa_s1_0 ^ pid_csa_c1_0 ^ pid_csa_s1_1;\n    wire [26:0] pid_csa_c2_0 = (((pid_csa_s1_0 & pid_csa_c1_0) | (pid_csa_c1_0 & pid_csa_s1_1) | (pid_csa_s1_0 & pid_csa_s1_1)) << 1);\n    wire [26:0] pid_csa_s3_0 = pid_csa_s2_0 ^ pid_csa_c2_0 ^ pid_csa_c1_1;\n    wire [26:0] pid_csa_c3_0 = (((pid_csa_s2_0 & pid_csa_c2_0) | (pid_csa_c2_0 & pid_csa_c1_1) | (pid_csa_s2_0 & pid_csa_c1_1)) << 1);\n    wire [26:0] pid_csa_s4_0 = pid_csa_s3_0 ^ pid_csa_c3_0 ^ csd_bias;\n    wire [26:0] pid_csa_c4_0 = (((pid_csa_s3_0 & pid_csa_c3_0) | (pid_csa_c3_0 & csd_bias) | (pid_csa_s3_0 & csd_bias)) << 1);\n    wire signed [26:0] pid_csa_sum = $signed(pid_csa_s4_0) + $signed(pid_csa_c4_0);\n    wire signed [20:0] scaled = pid_csa_sum[26:6];\n    wire hi_sat = (scaled > 21'sd27487);\n    wire lo_sat = (scaled < -21'sd23354);\n    assign ctrl_out = hi_sat ? 16'sd27487 : (lo_sat ? -16'sd23354 : scaled[15:0]);\nendmodule\n",
+        "generation_time_ms": 0.044
+      },
+      "request_ms": 1.3787020000108896,
+      "replay_status": 401,
+      "trace": []
+    },
+    "signature": "885fd35a28a95d36273341f392b746533d1b417d2bb676a4b51edb6086c0a25f3ec0f36d1545511d7a596138ff0a2b105c9d0502cb1a4436d7a372a39907c08c"
+  },
+  {
+    "data": {
+      "task_hash": "6c117b37de312b8856464af5d94573eeff52c9a818788b11e08fd1d1c7a89f9d",
+      "role": "optimized",
+      "origin": {
+        "hostname": "ip-10-0-131-232",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297431368383908
+      },
+      "response": {
+        "challenge_id": "fir_filter_e1_70f5855868",
+        "miner_hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "rtl_code": "module fir_filter_e1 (\n    input  wire [83:0] x_vec,\n    output wire signed [24:0] y_out\n);\n    wire signed [11:0] x_0 = x_vec[11:0];\n    wire signed [11:0] x_1 = x_vec[23:12];\n    wire signed [11:0] x_2 = x_vec[35:24];\n    wire signed [11:0] x_3 = x_vec[47:36];\n    wire signed [11:0] x_4 = x_vec[59:48];\n    wire signed [11:0] x_5 = x_vec[71:60];\n    wire signed [11:0] x_6 = x_vec[83:72];\n    wire signed [13:0] g0_m0 = -$signed({{2{x_2[11]}}, x_2});\n    wire signed [13:0] g0_m1 = -$signed({{2{x_4[11]}}, x_4});\n    wire signed [13:0] g0_add_0_0 = $signed(g0_m0) + $signed(g0_m1);\n    wire [24:0] csd_g0_0 = ~(({{11{g0_add_0_0[13]}}, g0_add_0_0} << 1));\n    wire [24:0] csd_g0_1 = ({{11{g0_add_0_0[13]}}, g0_add_0_0} << 3);\n    wire [24:0] csd_g0_2 = ({{11{g0_add_0_0[13]}}, g0_add_0_0} << 5);\n    wire [24:0] csd_g0_3 = ({{11{g0_add_0_0[13]}}, g0_add_0_0} << 7);\n    wire signed [13:0] g1_m0 = $signed({{2{x_0[11]}}, x_0});\n    wire signed [13:0] g1_m1 = $signed({{2{x_6[11]}}, x_6});\n    wire signed [13:0] g1_add_0_0 = $signed(g1_m0) + $signed(g1_m1);\n    wire [24:0] csd_g1_0 = ~({{11{g1_add_0_0[13]}}, g1_add_0_0});\n    wire [24:0] csd_g1_1 = ({{11{g1_add_0_0[13]}}, g1_add_0_0} << 2);\n    wire [24:0] csd_g1_2 = ~(({{11{g1_add_0_0[13]}}, g1_add_0_0} << 6));\n    wire [24:0] csd_g1_3 = ({{11{g1_add_0_0[13]}}, g1_add_0_0} << 8);\n    wire signed [13:0] g2_m0 = $signed({{2{x_1[11]}}, x_1});\n    wire signed [13:0] g2_m1 = $signed({{2{x_5[11]}}, x_5});\n    wire signed [13:0] g2_add_0_0 = $signed(g2_m0) + $signed(g2_m1);\n    wire [24:0] csd_g2_0 = ~({{11{g2_add_0_0[13]}}, g2_add_0_0});\n    wire [24:0] csd_g2_1 = ({{11{g2_add_0_0[13]}}, g2_add_0_0} << 4);\n    wire [24:0] csd_g2_2 = ~(({{11{g2_add_0_0[13]}}, g2_add_0_0} << 6));\n    wire [24:0] csd_g2_3 = ({{11{g2_add_0_0[13]}}, g2_add_0_0} << 9);\n    wire [24:0] csd_neg_bias = 25'd5;\n    wire [24:0] fir_csa_s0_0 = csd_g0_0 ^ csd_g0_1 ^ csd_g0_2;\n    wire [24:0] fir_csa_c0_0 = (((csd_g0_0 & csd_g0_1) | (csd_g0_1 & csd_g0_2) | (csd_g0_0 & csd_g0_2)) << 1);\n    wire [24:0] fir_csa_s0_1 = csd_g0_3 ^ csd_g1_0 ^ csd_g1_1;\n    wire [24:0] fir_csa_c0_1 = (((csd_g0_3 & csd_g1_0) | (csd_g1_0 & csd_g1_1) | (csd_g0_3 & csd_g1_1)) << 1);\n    wire [24:0] fir_csa_s0_2 = csd_g1_2 ^ csd_g1_3 ^ csd_g2_0;\n    wire [24:0] fir_csa_c0_2 = (((csd_g1_2 & csd_g1_3) | (csd_g1_3 & csd_g2_0) | (csd_g1_2 & csd_g2_0)) << 1);\n    wire [24:0] fir_csa_s0_3 = csd_g2_1 ^ csd_g2_2 ^ csd_g2_3;\n    wire [24:0] fir_csa_c0_3 = (((csd_g2_1 & csd_g2_2) | (csd_g2_2 & csd_g2_3) | (csd_g2_1 & csd_g2_3)) << 1);\n    wire [24:0] fir_csa_s1_0 = fir_csa_s0_0 ^ fir_csa_c0_0 ^ fir_csa_s0_1;\n    wire [24:0] fir_csa_c1_0 = (((fir_csa_s0_0 & fir_csa_c0_0) | (fir_csa_c0_0 & fir_csa_s0_1) | (fir_csa_s0_0 & fir_csa_s0_1)) << 1);\n    wire [24:0] fir_csa_s1_1 = fir_csa_c0_1 ^ fir_csa_s0_2 ^ fir_csa_c0_2;\n    wire [24:0] fir_csa_c1_1 = (((fir_csa_c0_1 & fir_csa_s0_2) | (fir_csa_s0_2 & fir_csa_c0_2) | (fir_csa_c0_1 & fir_csa_c0_2)) << 1);\n    wire [24:0] fir_csa_s1_2 = fir_csa_s0_3 ^ fir_csa_c0_3 ^ csd_neg_bias;\n    wire [24:0] fir_csa_c1_2 = (((fir_csa_s0_3 & fir_csa_c0_3) | (fir_csa_c0_3 & csd_neg_bias) | (fir_csa_s0_3 & csd_neg_bias)) << 1);\n    wire [24:0] fir_csa_s2_0 = fir_csa_s1_0 ^ fir_csa_c1_0 ^ fir_csa_s1_1;\n    wire [24:0] fir_csa_c2_0 = (((fir_csa_s1_0 & fir_csa_c1_0) | (fir_csa_c1_0 & fir_csa_s1_1) | (fir_csa_s1_0 & fir_csa_s1_1)) << 1);\n    wire [24:0] fir_csa_s2_1 = fir_csa_c1_1 ^ fir_csa_s1_2 ^ fir_csa_c1_2;\n    wire [24:0] fir_csa_c2_1 = (((fir_csa_c1_1 & fir_csa_s1_2) | (fir_csa_s1_2 & fir_csa_c1_2) | (fir_csa_c1_1 & fir_csa_c1_2)) << 1);\n    wire [24:0] fir_csa_s3_0 = fir_csa_s2_0 ^ fir_csa_c2_0 ^ fir_csa_s2_1;\n    wire [24:0] fir_csa_c3_0 = (((fir_csa_s2_0 & fir_csa_c2_0) | (fir_csa_c2_0 & fir_csa_s2_1) | (fir_csa_s2_0 & fir_csa_s2_1)) << 1);\n    wire [24:0] fir_csa_s4_0 = fir_csa_s3_0 ^ fir_csa_c3_0 ^ fir_csa_c2_1;\n    wire [24:0] fir_csa_c4_0 = (((fir_csa_s3_0 & fir_csa_c3_0) | (fir_csa_c3_0 & fir_csa_c2_1) | (fir_csa_s3_0 & fir_csa_c2_1)) << 1);\n    wire signed [24:0] fir_csa_sum = $signed(fir_csa_s4_0) + $signed(fir_csa_c4_0);\n    assign y_out = fir_csa_sum;\nendmodule\n",
+        "generation_time_ms": 0.072
+      },
+      "request_ms": 0.8617409999942538,
+      "replay_status": 401,
+      "trace": []
+    },
+    "signature": "8077d0bed86343d99ac57e5c600be2c05ecf3f9a0bcbd7944ec0316054dcb631060cde3d15c45d9cab4015a84488e2b7a6ff1b07def5d798862c90763b257b85"
+  },
+  {
+    "data": {
+      "task_hash": "58a997b847fa8a54e8ed36b1fd256e4adb1e8a89794165c9ea47831898ca56ca",
+      "role": "optimized",
+      "origin": {
+        "hostname": "ip-10-0-131-232",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297431371770494
+      },
+      "response": {
+        "challenge_id": "mac_tile_e2_cf38eb0826",
+        "miner_hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "rtl_code": "module mac_tile_e2 (\n    input  wire [27:0] a_vec,\n    input  wire [27:0] b_vec,\n    input  wire signed [15:0] bias,\n    output wire signed [15:0] acc_out\n);\n    wire signed [3:0] a_0 = a_vec[3:0];\n    wire signed [3:0] b_0 = b_vec[3:0];\n    wire signed [7:0] prod_0 = a_0 * b_0;\n    wire [15:0] pext_0 = {{8{prod_0[7]}}, prod_0};\n    wire signed [3:0] a_1 = a_vec[7:4];\n    wire signed [3:0] b_1 = b_vec[7:4];\n    wire signed [7:0] prod_1 = a_1 * b_1;\n    wire [15:0] pext_1 = {{8{prod_1[7]}}, prod_1};\n    wire signed [3:0] a_2 = a_vec[11:8];\n    wire signed [3:0] b_2 = b_vec[11:8];\n    wire signed [7:0] prod_2 = a_2 * b_2;\n    wire [15:0] pext_2 = {{8{prod_2[7]}}, prod_2};\n    wire signed [3:0] a_3 = a_vec[15:12];\n    wire signed [3:0] b_3 = b_vec[15:12];\n    wire signed [7:0] prod_3 = a_3 * b_3;\n    wire [15:0] pext_3 = {{8{prod_3[7]}}, prod_3};\n    wire signed [3:0] a_4 = a_vec[19:16];\n    wire signed [3:0] b_4 = b_vec[19:16];\n    wire signed [7:0] prod_4 = a_4 * b_4;\n    wire [15:0] pext_4 = {{8{prod_4[7]}}, prod_4};\n    wire signed [3:0] a_5 = a_vec[23:20];\n    wire signed [3:0] b_5 = b_vec[23:20];\n    wire signed [7:0] prod_5 = a_5 * b_5;\n    wire [15:0] pext_5 = {{8{prod_5[7]}}, prod_5};\n    wire signed [3:0] a_6 = a_vec[27:24];\n    wire signed [3:0] b_6 = b_vec[27:24];\n    wire signed [7:0] prod_6 = a_6 * b_6;\n    wire [15:0] pext_6 = {{8{prod_6[7]}}, prod_6};\n    wire [15:0] mac_csa_s0_0 = bias ^ pext_0 ^ pext_1;\n    wire [15:0] mac_csa_c0_0 = (((bias & pext_0) | (pext_0 & pext_1) | (bias & pext_1)) << 1);\n    wire [15:0] mac_csa_s0_1 = pext_2 ^ pext_3 ^ pext_4;\n    wire [15:0] mac_csa_c0_1 = (((pext_2 & pext_3) | (pext_3 & pext_4) | (pext_2 & pext_4)) << 1);\n    wire [15:0] mac_csa_s1_0 = mac_csa_s0_0 ^ mac_csa_c0_0 ^ mac_csa_s0_1;\n    wire [15:0] mac_csa_c1_0 = (((mac_csa_s0_0 & mac_csa_c0_0) | (mac_csa_c0_0 & mac_csa_s0_1) | (mac_csa_s0_0 & mac_csa_s0_1)) << 1);\n    wire [15:0] mac_csa_s1_1 = mac_csa_c0_1 ^ pext_5 ^ pext_6;\n    wire [15:0] mac_csa_c1_1 = (((mac_csa_c0_1 & pext_5) | (pext_5 & pext_6) | (mac_csa_c0_1 & pext_6)) << 1);\n    wire [15:0] mac_csa_s2_0 = mac_csa_s1_0 ^ mac_csa_c1_0 ^ mac_csa_s1_1;\n    wire [15:0] mac_csa_c2_0 = (((mac_csa_s1_0 & mac_csa_c1_0) | (mac_csa_c1_0 & mac_csa_s1_1) | (mac_csa_s1_0 & mac_csa_s1_1)) << 1);\n    wire [15:0] mac_csa_s3_0 = mac_csa_s2_0 ^ mac_csa_c2_0 ^ mac_csa_c1_1;\n    wire [15:0] mac_csa_c3_0 = (((mac_csa_s2_0 & mac_csa_c2_0) | (mac_csa_c2_0 & mac_csa_c1_1) | (mac_csa_s2_0 & mac_csa_c1_1)) << 1);\n    wire signed [15:0] mac_csa_sum = $signed(mac_csa_s3_0) + $signed(mac_csa_c3_0);\n    assign acc_out = mac_csa_sum[15] ? 16'sd0 : mac_csa_sum;\nendmodule\n",
+        "generation_time_ms": 0.032
+      },
+      "request_ms": 0.8060970000087764,
+      "replay_status": 401,
+      "trace": []
+    },
+    "signature": "f66709f8578775c74ba6e9b77e134a41b7259edc8f7d050598439dfe9938d91a072574e0dd9794476035749e022208e2f3bcea77eb17fdc7be5826d950b88e81"
+  },
+  {
+    "data": {
+      "task_hash": "18d76c07860c9a2f8a56d49d66287c2a5f91ffed48cb504eb2f7ec2ea440e5e4",
+      "role": "optimized",
+      "origin": {
+        "hostname": "ip-10-0-131-232",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297431374898016
+      },
+      "response": {
+        "challenge_id": "crc_engine_e3_fe405caab5",
+        "miner_hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "rtl_code": "module crc_engine_e3 (\n    input  wire [7:0] crc_in,\n    input  wire [15:0] data_in,\n    output wire [7:0] crc_out\n);\n    wire cse_0 = crc_in[6] ^ data_in[14];\n    wire cse_1 = crc_in[7] ^ data_in[15];\n    wire cse_2 = crc_in[5] ^ data_in[13];\n    wire cse_3 = crc_in[3] ^ data_in[11];\n    wire cse_4 = crc_in[1] ^ data_in[9];\n    wire cse_5 = cse_0 ^ cse_2;\n    wire cse_6 = data_in[0] ^ data_in[8];\n    wire cse_7 = crc_in[4] ^ data_in[12];\n    wire cse_8 = crc_in[2] ^ data_in[10];\n    wire cse_9 = cse_4 ^ cse_8;\n    wire cse_10 = cse_3 ^ cse_7;\n    wire cse_11 = crc_in[0] ^ cse_6;\n    wire cse_12 = data_in[1] ^ data_in[4];\n    wire cse_13 = data_in[6] ^ cse_1;\n    wire cse_14 = data_in[3] ^ data_in[5];\n    wire cse_15 = data_in[1] ^ data_in[2];\n    wire cse_16 = data_in[7] ^ cse_12;\n    wire b0_x0 = data_in[5] ^ cse_1;\n    wire b0_x1 = cse_15 ^ cse_5;\n    wire b0_x2 = cse_9 ^ cse_10;\n    wire b0_x3 = cse_11 ^ b0_x0;\n    wire b0_x4 = b0_x1 ^ b0_x2;\n    wire b0_x5 = b0_x3 ^ b0_x4;\n    assign crc_out[0] = ~(b0_x5);\n    wire b1_x0 = data_in[3] ^ cse_15;\n    wire b1_x1 = cse_5 ^ cse_9;\n    wire b1_x2 = cse_10 ^ cse_13;\n    wire b1_x3 = b1_x0 ^ b1_x1;\n    wire b1_x4 = b1_x2 ^ b1_x3;\n    assign crc_out[1] = b1_x4;\n    wire b2_x0 = cse_4 ^ cse_14;\n    wire b2_x1 = cse_11 ^ cse_16;\n    wire b2_x2 = b2_x0 ^ b2_x1;\n    assign crc_out[2] = b2_x2;\n    wire b3_x0 = data_in[0] ^ data_in[4];\n    wire b3_x1 = b3_x0 ^ cse_5;\n    wire b3_x2 = cse_10 ^ cse_13;\n    wire b3_x3 = b3_x1 ^ b3_x2;\n    assign crc_out[3] = b3_x3;\n    wire b4_x0 = data_in[2] ^ data_in[7];\n    wire b4_x1 = cse_3 ^ b4_x0;\n    wire b4_x2 = cse_9 ^ cse_11;\n    wire b4_x3 = b4_x1 ^ b4_x2;\n    assign crc_out[4] = b4_x3;\n    wire b5_x0 = data_in[0] ^ data_in[2];\n    wire b5_x1 = cse_1 ^ cse_14;\n    wire b5_x2 = b5_x0 ^ cse_5;\n    wire b5_x3 = b5_x1 ^ b5_x2;\n    assign crc_out[5] = b5_x3;\n    wire b6_x0 = data_in[3] ^ cse_0;\n    wire b6_x1 = cse_12 ^ cse_13;\n    wire b6_x2 = b6_x0 ^ b6_x1;\n    assign crc_out[6] = ~(b6_x2);\n    wire b7_x0 = cse_5 ^ cse_9;\n    wire b7_x1 = cse_10 ^ cse_11;\n    wire b7_x2 = cse_16 ^ b7_x0;\n    wire b7_x3 = b7_x1 ^ b7_x2;\n    assign crc_out[7] = ~(b7_x3);\nendmodule\n",
+        "generation_time_ms": 3.254
+      },
+      "request_ms": 4.05678300001,
+      "replay_status": 401,
+      "trace": []
+    },
+    "signature": "628a5ac92e638a7553e73db1913331d65c3f8f69f7c5f51457ac686dfd2ac4648e49b7e9a5752080870043920987e5680d2349bb48a60fd63e9ebccd1cc25c8e"
+  },
+  {
+    "data": {
+      "task_hash": "e22b1c341bc7adb6fb96004d39847cad09b48d5ee02f90dc19823d93225520e7",
+      "role": "optimized",
+      "origin": {
+        "hostname": "ip-10-0-131-232",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297431381355441
+      },
+      "response": {
+        "challenge_id": "pid_datapath_e4_7c0ecf41b2",
+        "miner_hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "rtl_code": "module pid_datapath_e4 (\n    input  wire signed [15:0] err,\n    input  wire signed [15:0] err_prev,\n    input  wire signed [15:0] err_integ,\n    output wire signed [15:0] ctrl_out\n);\n    wire [26:0] csd_err_0 = ({{11{err[15]}}, err} << 5);\n    wire [26:0] csd_err_1 = ~(({{11{err[15]}}, err} << 7));\n    wire [26:0] csd_err_2 = ({{11{err[15]}}, err} << 9);\n    wire [26:0] csd_err_prev_0 = ~({{11{err_prev[15]}}, err_prev});\n    wire [26:0] csd_err_prev_1 = ({{11{err_prev[15]}}, err_prev} << 4);\n    wire [26:0] csd_err_prev_2 = ({{11{err_prev[15]}}, err_prev} << 6);\n    wire [26:0] csd_err_prev_3 = ~(({{11{err_prev[15]}}, err_prev} << 8));\n    wire [26:0] csd_err_integ_0 = ~({{11{err_integ[15]}}, err_integ});\n    wire [26:0] csd_err_integ_1 = ({{11{err_integ[15]}}, err_integ} << 6);\n    wire [26:0] csd_bias = 27'd4;\n    wire [26:0] pid_csa_s0_0 = csd_err_0 ^ csd_err_1 ^ csd_err_2;\n    wire [26:0] pid_csa_c0_0 = (((csd_err_0 & csd_err_1) | (csd_err_1 & csd_err_2) | (csd_err_0 & csd_err_2)) << 1);\n    wire [26:0] pid_csa_s0_1 = csd_err_prev_0 ^ csd_err_prev_1 ^ csd_err_prev_2;\n    wire [26:0] pid_csa_c0_1 = (((csd_err_prev_0 & csd_err_prev_1) | (csd_err_prev_1 & csd_err_prev_2) | (csd_err_prev_0 & csd_err_prev_2)) << 1);\n    wire [26:0] pid_csa_s0_2 = csd_err_prev_3 ^ csd_err_integ_0 ^ csd_err_integ_1;\n    wire [26:0] pid_csa_c0_2 = (((csd_err_prev_3 & csd_err_integ_0) | (csd_err_integ_0 & csd_err_integ_1) | (csd_err_prev_3 & csd_err_integ_1)) << 1);\n    wire [26:0] pid_csa_s1_0 = pid_csa_s0_0 ^ pid_csa_c0_0 ^ pid_csa_s0_1;\n    wire [26:0] pid_csa_c1_0 = (((pid_csa_s0_0 & pid_csa_c0_0) | (pid_csa_c0_0 & pid_csa_s0_1) | (pid_csa_s0_0 & pid_csa_s0_1)) << 1);\n    wire [26:0] pid_csa_s1_1 = pid_csa_c0_1 ^ pid_csa_s0_2 ^ pid_csa_c0_2;\n    wire [26:0] pid_csa_c1_1 = (((pid_csa_c0_1 & pid_csa_s0_2) | (pid_csa_s0_2 & pid_csa_c0_2) | (pid_csa_c0_1 & pid_csa_c0_2)) << 1);\n    wire [26:0] pid_csa_s2_0 = pid_csa_s1_0 ^ pid_csa_c1_0 ^ pid_csa_s1_1;\n    wire [26:0] pid_csa_c2_0 = (((pid_csa_s1_0 & pid_csa_c1_0) | (pid_csa_c1_0 & pid_csa_s1_1) | (pid_csa_s1_0 & pid_csa_s1_1)) << 1);\n    wire [26:0] pid_csa_s3_0 = pid_csa_s2_0 ^ pid_csa_c2_0 ^ pid_csa_c1_1;\n    wire [26:0] pid_csa_c3_0 = (((pid_csa_s2_0 & pid_csa_c2_0) | (pid_csa_c2_0 & pid_csa_c1_1) | (pid_csa_s2_0 & pid_csa_c1_1)) << 1);\n    wire [26:0] pid_csa_s4_0 = pid_csa_s3_0 ^ pid_csa_c3_0 ^ csd_bias;\n    wire [26:0] pid_csa_c4_0 = (((pid_csa_s3_0 & pid_csa_c3_0) | (pid_csa_c3_0 & csd_bias) | (pid_csa_s3_0 & csd_bias)) << 1);\n    wire signed [26:0] pid_csa_sum = $signed(pid_csa_s4_0) + $signed(pid_csa_c4_0);\n    wire signed [21:0] scaled = pid_csa_sum[26:5];\n    wire hi_sat = (scaled > 22'sd31895);\n    wire lo_sat = (scaled < -22'sd31060);\n    assign ctrl_out = hi_sat ? 16'sd31895 : (lo_sat ? -16'sd31060 : scaled[15:0]);\nendmodule\n",
+        "generation_time_ms": 0.041
+      },
+      "request_ms": 0.7771639999987201,
+      "replay_status": 401,
+      "trace": []
+    },
+    "signature": "08764a0fdd461c33c117400bbd47edd84a35722421a77049ebf1376aab68395dad40dcfc90585eed5b4091c945a39104f0a342be0fad858e97c06828ed9a0887"
+  },
+  {
+    "data": {
+      "task_hash": "45e5426640a52cbd12769c86da803324f999b719b44fe2aa9ef2e0204c8b6e86",
+      "role": "optimized",
+      "origin": {
+        "hostname": "ip-10-0-131-232",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297431384475382
+      },
+      "response": {
+        "challenge_id": "fir_filter_e5_fc7579953c",
+        "miner_hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "rtl_code": "module fir_filter_e5 (\n    input  wire [95:0] x_vec,\n    output wire signed [28:0] y_out\n);\n    wire signed [15:0] x_0 = x_vec[15:0];\n    wire signed [15:0] x_1 = x_vec[31:16];\n    wire signed [15:0] x_2 = x_vec[47:32];\n    wire signed [15:0] x_3 = x_vec[63:48];\n    wire signed [15:0] x_4 = x_vec[79:64];\n    wire signed [15:0] x_5 = x_vec[95:80];\n    wire signed [17:0] g0_m0 = -$signed({{2{x_1[15]}}, x_1});\n    wire signed [17:0] g0_m1 = -$signed({{2{x_4[15]}}, x_4});\n    wire signed [17:0] g0_add_0_0 = $signed(g0_m0) + $signed(g0_m1);\n    wire [28:0] csd_g0_0 = ~(({{11{g0_add_0_0[17]}}, g0_add_0_0} << 2));\n    wire [28:0] csd_g0_1 = ({{11{g0_add_0_0[17]}}, g0_add_0_0} << 4);\n    wire [28:0] csd_g0_2 = ~(({{11{g0_add_0_0[17]}}, g0_add_0_0} << 6));\n    wire [28:0] csd_g0_3 = ({{11{g0_add_0_0[17]}}, g0_add_0_0} << 8);\n    wire signed [17:0] g1_m0 = $signed({{2{x_0[15]}}, x_0});\n    wire signed [17:0] g1_m1 = $signed({{2{x_5[15]}}, x_5});\n    wire signed [17:0] g1_add_0_0 = $signed(g1_m0) + $signed(g1_m1);\n    wire [28:0] csd_g1_0 = ~({{11{g1_add_0_0[17]}}, g1_add_0_0});\n    wire [28:0] csd_g1_1 = ({{11{g1_add_0_0[17]}}, g1_add_0_0} << 4);\n    wire [28:0] csd_g1_2 = ~(({{11{g1_add_0_0[17]}}, g1_add_0_0} << 6));\n    wire [28:0] csd_g1_3 = ({{11{g1_add_0_0[17]}}, g1_add_0_0} << 8);\n    wire [28:0] csd_neg_bias = 29'd4;\n    wire [28:0] fir_csa_s0_0 = csd_g0_0 ^ csd_g0_1 ^ csd_g0_2;\n    wire [28:0] fir_csa_c0_0 = (((csd_g0_0 & csd_g0_1) | (csd_g0_1 & csd_g0_2) | (csd_g0_0 & csd_g0_2)) << 1);\n    wire [28:0] fir_csa_s0_1 = csd_g0_3 ^ csd_g1_0 ^ csd_g1_1;\n    wire [28:0] fir_csa_c0_1 = (((csd_g0_3 & csd_g1_0) | (csd_g1_0 & csd_g1_1) | (csd_g0_3 & csd_g1_1)) << 1);\n    wire [28:0] fir_csa_s0_2 = csd_g1_2 ^ csd_g1_3 ^ csd_neg_bias;\n    wire [28:0] fir_csa_c0_2 = (((csd_g1_2 & csd_g1_3) | (csd_g1_3 & csd_neg_bias) | (csd_g1_2 & csd_neg_bias)) << 1);\n    wire [28:0] fir_csa_s1_0 = fir_csa_s0_0 ^ fir_csa_c0_0 ^ fir_csa_s0_1;\n    wire [28:0] fir_csa_c1_0 = (((fir_csa_s0_0 & fir_csa_c0_0) | (fir_csa_c0_0 & fir_csa_s0_1) | (fir_csa_s0_0 & fir_csa_s0_1)) << 1);\n    wire [28:0] fir_csa_s1_1 = fir_csa_c0_1 ^ fir_csa_s0_2 ^ fir_csa_c0_2;\n    wire [28:0] fir_csa_c1_1 = (((fir_csa_c0_1 & fir_csa_s0_2) | (fir_csa_s0_2 & fir_csa_c0_2) | (fir_csa_c0_1 & fir_csa_c0_2)) << 1);\n    wire [28:0] fir_csa_s2_0 = fir_csa_s1_0 ^ fir_csa_c1_0 ^ fir_csa_s1_1;\n    wire [28:0] fir_csa_c2_0 = (((fir_csa_s1_0 & fir_csa_c1_0) | (fir_csa_c1_0 & fir_csa_s1_1) | (fir_csa_s1_0 & fir_csa_s1_1)) << 1);\n    wire [28:0] fir_csa_s3_0 = fir_csa_s2_0 ^ fir_csa_c2_0 ^ fir_csa_c1_1;\n    wire [28:0] fir_csa_c3_0 = (((fir_csa_s2_0 & fir_csa_c2_0) | (fir_csa_c2_0 & fir_csa_c1_1) | (fir_csa_s2_0 & fir_csa_c1_1)) << 1);\n    wire signed [28:0] fir_csa_sum = $signed(fir_csa_s3_0) + $signed(fir_csa_c3_0);\n    assign y_out = fir_csa_sum;\nendmodule\n",
+        "generation_time_ms": 0.073
+      },
+      "request_ms": 0.9320349999768496,
+      "replay_status": 401,
+      "trace": []
+    },
+    "signature": "d4ac09f4feaaff5c9df83d3c57360a4b6809164634db056ef62b275d50a6157d94a38cf8ccc0381b13b0b6b0a9a810cd1d6657ad3b9f38658637846c31e43187"
+  },
+  {
+    "data": {
+      "task_hash": "6c222f0cf0191784f845a8b307b17d62766d00d1fafa3455876f2065866eac3e",
+      "role": "optimized",
+      "origin": {
+        "hostname": "ip-10-0-131-232",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297431387737040
+      },
+      "response": {
+        "challenge_id": "mac_tile_e6_718edef4ce",
+        "miner_hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "rtl_code": "module mac_tile_e6 (\n    input  wire [31:0] a_vec,\n    input  wire [31:0] b_vec,\n    input  wire signed [15:0] bias,\n    output wire signed [15:0] acc_out\n);\n    wire signed [3:0] a_0 = a_vec[3:0];\n    wire signed [3:0] b_0 = b_vec[3:0];\n    wire signed [7:0] prod_0 = a_0 * b_0;\n    wire [15:0] pext_0 = {{8{prod_0[7]}}, prod_0};\n    wire signed [3:0] a_1 = a_vec[7:4];\n    wire signed [3:0] b_1 = b_vec[7:4];\n    wire signed [7:0] prod_1 = a_1 * b_1;\n    wire [15:0] pext_1 = {{8{prod_1[7]}}, prod_1};\n    wire signed [3:0] a_2 = a_vec[11:8];\n    wire signed [3:0] b_2 = b_vec[11:8];\n    wire signed [7:0] prod_2 = a_2 * b_2;\n    wire [15:0] pext_2 = {{8{prod_2[7]}}, prod_2};\n    wire signed [3:0] a_3 = a_vec[15:12];\n    wire signed [3:0] b_3 = b_vec[15:12];\n    wire signed [7:0] prod_3 = a_3 * b_3;\n    wire [15:0] pext_3 = {{8{prod_3[7]}}, prod_3};\n    wire signed [3:0] a_4 = a_vec[19:16];\n    wire signed [3:0] b_4 = b_vec[19:16];\n    wire signed [7:0] prod_4 = a_4 * b_4;\n    wire [15:0] pext_4 = {{8{prod_4[7]}}, prod_4};\n    wire signed [3:0] a_5 = a_vec[23:20];\n    wire signed [3:0] b_5 = b_vec[23:20];\n    wire signed [7:0] prod_5 = a_5 * b_5;\n    wire [15:0] pext_5 = {{8{prod_5[7]}}, prod_5};\n    wire signed [3:0] a_6 = a_vec[27:24];\n    wire signed [3:0] b_6 = b_vec[27:24];\n    wire signed [7:0] prod_6 = a_6 * b_6;\n    wire [15:0] pext_6 = {{8{prod_6[7]}}, prod_6};\n    wire signed [3:0] a_7 = a_vec[31:28];\n    wire signed [3:0] b_7 = b_vec[31:28];\n    wire signed [7:0] prod_7 = a_7 * b_7;\n    wire [15:0] pext_7 = {{8{prod_7[7]}}, prod_7};\n    wire [15:0] mac_csa_s0_0 = bias ^ pext_0 ^ pext_1;\n    wire [15:0] mac_csa_c0_0 = (((bias & pext_0) | (pext_0 & pext_1) | (bias & pext_1)) << 1);\n    wire [15:0] mac_csa_s0_1 = pext_2 ^ pext_3 ^ pext_4;\n    wire [15:0] mac_csa_c0_1 = (((pext_2 & pext_3) | (pext_3 & pext_4) | (pext_2 & pext_4)) << 1);\n    wire [15:0] mac_csa_s0_2 = pext_5 ^ pext_6 ^ pext_7;\n    wire [15:0] mac_csa_c0_2 = (((pext_5 & pext_6) | (pext_6 & pext_7) | (pext_5 & pext_7)) << 1);\n    wire [15:0] mac_csa_s1_0 = mac_csa_s0_0 ^ mac_csa_c0_0 ^ mac_csa_s0_1;\n    wire [15:0] mac_csa_c1_0 = (((mac_csa_s0_0 & mac_csa_c0_0) | (mac_csa_c0_0 & mac_csa_s0_1) | (mac_csa_s0_0 & mac_csa_s0_1)) << 1);\n    wire [15:0] mac_csa_s1_1 = mac_csa_c0_1 ^ mac_csa_s0_2 ^ mac_csa_c0_2;\n    wire [15:0] mac_csa_c1_1 = (((mac_csa_c0_1 & mac_csa_s0_2) | (mac_csa_s0_2 & mac_csa_c0_2) | (mac_csa_c0_1 & mac_csa_c0_2)) << 1);\n    wire [15:0] mac_csa_s2_0 = mac_csa_s1_0 ^ mac_csa_c1_0 ^ mac_csa_s1_1;\n    wire [15:0] mac_csa_c2_0 = (((mac_csa_s1_0 & mac_csa_c1_0) | (mac_csa_c1_0 & mac_csa_s1_1) | (mac_csa_s1_0 & mac_csa_s1_1)) << 1);\n    wire [15:0] mac_csa_s3_0 = mac_csa_s2_0 ^ mac_csa_c2_0 ^ mac_csa_c1_1;\n    wire [15:0] mac_csa_c3_0 = (((mac_csa_s2_0 & mac_csa_c2_0) | (mac_csa_c2_0 & mac_csa_c1_1) | (mac_csa_s2_0 & mac_csa_c1_1)) << 1);\n    wire signed [15:0] mac_csa_sum = $signed(mac_csa_s3_0) + $signed(mac_csa_c3_0);\n    wire is_neg = mac_csa_sum[15];\n    wire is_ovf = (~is_neg) & (|mac_csa_sum[14:7]);\n    assign acc_out = is_neg ? 16'sd0 : (is_ovf ? 16'sd127 : mac_csa_sum);\nendmodule\n",
+        "generation_time_ms": 0.034
+      },
+      "request_ms": 0.8051320000106443,
+      "replay_status": 401,
+      "trace": []
+    },
+    "signature": "0e9b4a955ba9a4d2a708081923879a43c53df00c5754ba83076d778d39999817f728a9712bff7c1a8bdfbb74f0eaadde28472cfe83182d2d1ece35d9e1645c82"
+  },
+  {
+    "data": {
+      "task_hash": "d8e98a34829b06833b6f8f989deb9c9c03e014243e82e5929d6b6ce5e9c16491",
+      "role": "optimized",
+      "origin": {
+        "hostname": "ip-10-0-131-232",
+        "python": "3.12.12",
+        "cpus": 4,
+        "image": "20261129.29.1",
+        "utc_ns": 1797297431390868817
+      },
+      "response": {
+        "challenge_id": "crc_engine_e7_dd5b02d718",
+        "miner_hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "rtl_code": "module crc_engine_e7 (\n    input  wire [7:0] crc_in,\n    input  wire [7:0] data_in,\n    output wire [7:0] crc_out\n);\n    wire cse_0 = crc_in[4] ^ data_in[4];\n    wire cse_1 = crc_in[6] ^ data_in[6];\n    wire cse_2 = crc_in[3] ^ data_in[3];\n    wire cse_3 = crc_in[2] ^ data_in[2];\n    wire cse_4 = crc_in[1] ^ data_in[1];\n    wire cse_5 = crc_in[0] ^ data_in[0];\n    wire cse_6 = cse_0 ^ cse_3;\n    wire cse_7 = cse_1 ^ cse_5;\n    wire cse_8 = crc_in[7] ^ data_in[7];\n    wire cse_9 = crc_in[5] ^ data_in[5];\n    wire cse_10 = cse_2 ^ cse_9;\n    wire cse_11 = cse_2 ^ cse_4;\n    wire b0_x0 = cse_0 ^ cse_8;\n    wire b0_x1 = cse_7 ^ cse_10;\n    wire b0_x2 = b0_x0 ^ b0_x1;\n    assign crc_out[0] = ~(b0_x2);\n    wire b1_x0 = cse_5 ^ cse_11;\n    assign crc_out[1] = b1_x0;\n    wire b2_x0 = cse_4 ^ cse_6;\n    assign crc_out[2] = ~(b2_x0);\n    wire b3_x0 = cse_8 ^ cse_6;\n    wire b3_x1 = cse_7 ^ b3_x0;\n    assign crc_out[3] = b3_x1;\n    wire b4_x0 = cse_0 ^ cse_4;\n    wire b4_x1 = cse_7 ^ b4_x0;\n    assign crc_out[4] = ~(b4_x1);\n    wire b5_x0 = cse_6 ^ cse_7;\n    wire b5_x1 = cse_11 ^ b5_x0;\n    assign crc_out[5] = ~(b5_x1);\n    wire b6_x0 = cse_4 ^ cse_8;\n    wire b6_x1 = cse_6 ^ cse_10;\n    wire b6_x2 = b6_x0 ^ b6_x1;\n    assign crc_out[6] = ~(b6_x2);\n    wire b7_x0 = cse_1 ^ cse_6;\n    wire b7_x1 = cse_10 ^ b7_x0;\n    assign crc_out[7] = ~(b7_x1);\nendmodule\n",
+        "generation_time_ms": 0.839
+      },
+      "request_ms": 1.6127730000050633,
+      "replay_status": 401,
+      "trace": []
+    },
+    "signature": "06110bce352e8aca6bee7e1dd5cd25caa6c2707815bf00fda36dabaa7361ab028916900ecf792cb02bdb47eb582629eb0e079efb0f0d1c4335b39eed46d47385"
+  }
+]

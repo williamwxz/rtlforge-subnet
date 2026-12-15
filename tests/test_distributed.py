@@ -74,3 +74,86 @@ def test_recorded_competition_matches_control():
         for name in ("task", "optimized", "evolutionary", "report"):
             path = f"{prefix}{name}.json"
             assert hashlib.sha256((root / path).read_bytes()).hexdigest() == digests[path]
+
+
+def test_batch_rejects_stale_packets():
+    issue = experiment["issue"]
+    accept = experiment["accept"]
+    cases = experiment["challenges"]()
+    assert len({case.public_spec.challenge_id for case in cases}) == 8
+    assert len({case.public_spec.family for case in cases}) == 4
+    issuer = experiment["make_dev_keypair"]()
+    first, second = [issue("batch", case.public_spec, issuer) for case in cases[:2]]
+    with pytest.raises(ValueError, match="wrong round"):
+        experiment["check_task"](first, "batch", issuer.ss58_address, cases[1].public_spec)
+    packet = asyncio.run(experiment["solve"](first, "optimized"))
+    address = packet["data"]["response"]["miner_hotkey"]
+    with pytest.raises(ValueError, match="binding"):
+        accept(packet, second, "optimized", address, {})
+
+
+def test_batch_rejects_missing_task(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROUND", "batch")
+    monkeypatch.setenv("ISSUER", "unused")
+    (tmp_path / "task.json").write_text("[]")
+    monkeypatch.setattr("sys.argv", ["distributed.py", "optimized", str(tmp_path), "--batch"])
+    with pytest.raises(ValueError, match="incomplete batch"):
+        experiment["main"]()
+
+
+def test_archived_batch():
+    root = Path(__file__).parents[1] / "docs" / "distributed" / "batch"
+    metadata = json.loads((root / "jobs.json").read_text())
+    jobs = {job["name"]: job for job in metadata["jobs"]}
+    assert len({job["runner_name"] for job in jobs.values()}) == 5
+    cases = experiment["challenges"]()
+    run = "49436614040-1-" + metadata["head_sha"]
+
+    def recorded(job, filename):
+        name = f"{filename}.json"
+        directory = root / "control" if job == "control" else root
+        raw = (directory / name).read_bytes()
+        expected = f"round/{name} {hashlib.sha256(raw).hexdigest()}"
+        assert any(line.endswith(expected) for line in jobs[job]["excerpts"])
+        items = json.loads(raw)
+        assert len(items) == len(cases)
+        return items
+
+    def address(job):
+        return next(
+            line.split("address=")[1] for line in jobs[job]["excerpts"] if "Z address=" in line
+        )
+
+    for control in (False, True):
+        tasks = recorded("control" if control else "issue", "task")
+        reports = recorded("control" if control else "judge", "report")
+        packets = {
+            role: recorded("control" if control else role, role) for role in experiment["ROLES"]
+        }
+        for i, case in enumerate(cases):
+            task, report = tasks[i], reports[i]
+            issuer = task["data"]["issuer"] if control else address("issue")
+            experiment["check_task"](
+                task, run + ("-control" if control else ""), issuer, case.public_spec
+            )
+            assert report["challenge_id"] == case.public_spec.challenge_id
+            assert report["baseline"]["passed"] and report["rejected_replays"] == 2
+            seen = {}
+            for role, row in zip(experiment["ROLES"], report["scores"], strict=True):
+                key = row["hotkey"] if control else address(role)
+                result = experiment["accept"](packets[role][i], task, role, key, seen)
+                assert result.miner_hotkey == row["hotkey"]
+                assert row["verification"]["passed"]
+
+    for role in experiment["ROLES"]:
+        for distributed, local in zip(recorded(role, role), recorded("control", role), strict=True):
+            assert (
+                distributed["data"]["response"]["rtl_code"] == local["data"]["response"]["rtl_code"]
+            )
+    for distributed, local in zip(
+        recorded("judge", "report"), recorded("control", "report"), strict=True
+    ):
+        for left, right in zip(distributed["scores"], local["scores"], strict=True):
+            for metric in ("structural_hash", "ppa_cost"):
+                assert left["verification"][metric] == right["verification"][metric]
+            assert left["normalized_weight"] == right["normalized_weight"]
