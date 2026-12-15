@@ -1,0 +1,790 @@
+[
+  {
+    "host": {
+      "hostname": "runnervmdxvd2",
+      "python": "3.12.12",
+      "cpus": 4,
+      "image": "20261129.29.1",
+      "utc_ns": 1797297516442984159
+    },
+    "baseline": {
+      "passed": true,
+      "stage_failed": null,
+      "error_message": null,
+      "gate_count": 1299,
+      "logic_depth": 63,
+      "ppa_cost": 13574.55,
+      "cell_counts": {
+        "$_AND_": 166,
+        "$_MUX_": 3,
+        "$_NAND_": 536,
+        "$_NOR_": 15,
+        "$_NOT_": 45,
+        "$_OR_": 62,
+        "$_XNOR_": 93,
+        "$_XOR_": 379
+      },
+      "structural_hash": "f64221c3a45528892d294c7057efe24a56237f8d5390fae4116c626c27075d2d",
+      "sim_time_ms": 12.28,
+      "synth_time_ms": 957.2
+    },
+    "vectors": 80,
+    "scores": [
+      {
+        "uid": 0,
+        "hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "submitted_at_ns": 1797297514441325081,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1016,
+          "logic_depth": 53,
+          "ppa_cost": 9093.2,
+          "cell_counts": {
+            "$_AND_": 212,
+            "$_MUX_": 3,
+            "$_NAND_": 351,
+            "$_NOR_": 19,
+            "$_NOT_": 79,
+            "$_OR_": 152,
+            "$_XNOR_": 148,
+            "$_XOR_": 52
+          },
+          "structural_hash": "aba01db61c86f61d7ea14935793f97c3dfe93519a2fd955022c48666f855ec29",
+          "sim_time_ms": 25.49,
+          "synth_time_ms": 753.49
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 2.722838,
+        "normalized_weight": 0.312312,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      },
+      {
+        "uid": 1,
+        "hotkey": "5DDGckzSn7VQE5Xy2pm2NGNodxFjY5pWgho8gYQgbqUQCxMD",
+        "solver_name": "evolutionary_yosys_search",
+        "submitted_at_ns": 1797297515246356186,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1061,
+          "logic_depth": 35,
+          "ppa_cost": 6631.25,
+          "cell_counts": {
+            "$_AND_": 220,
+            "$_MUX_": 1,
+            "$_NAND_": 379,
+            "$_NOR_": 33,
+            "$_NOT_": 60,
+            "$_OR_": 143,
+            "$_XNOR_": 161,
+            "$_XOR_": 64
+          },
+          "structural_hash": "12841885359f4ddd9a9e0d081837f076485c1b157abf521a3acd078ab03c1cf1",
+          "sim_time_ms": 81.28,
+          "synth_time_ms": 1085.48
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 5.995496,
+        "normalized_weight": 0.687688,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      }
+    ],
+    "rejected_replays": 2,
+    "judge_ms": 3005.104832000001,
+    "process_ms": 3011.7354780000055,
+    "challenge_id": "pid_datapath_e0_043b024300"
+  },
+  {
+    "host": {
+      "hostname": "runnervmdxvd2",
+      "python": "3.12.12",
+      "cpus": 4,
+      "image": "20261129.29.1",
+      "utc_ns": 1797297520479367695
+    },
+    "baseline": {
+      "passed": true,
+      "stage_failed": null,
+      "error_message": null,
+      "gate_count": 2449,
+      "logic_depth": 56,
+      "ppa_cost": 23020.6,
+      "cell_counts": {
+        "$_AND_": 245,
+        "$_MUX_": 16,
+        "$_NAND_": 1026,
+        "$_NOR_": 39,
+        "$_NOT_": 44,
+        "$_OR_": 126,
+        "$_XNOR_": 227,
+        "$_XOR_": 726
+      },
+      "structural_hash": "91144ea841173b67f51ba26c58a78ad05d0c88d21acb4d82a328a721ab115b94",
+      "sim_time_ms": 11.67,
+      "synth_time_ms": 1445.53
+    },
+    "vectors": 80,
+    "scores": [
+      {
+        "uid": 0,
+        "hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "submitted_at_ns": 1797297517991569745,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1313,
+          "logic_depth": 61,
+          "ppa_cost": 13326.95,
+          "cell_counts": {
+            "$_AND_": 221,
+            "$_NAND_": 533,
+            "$_NOR_": 12,
+            "$_NOT_": 94,
+            "$_OR_": 155,
+            "$_XNOR_": 174,
+            "$_XOR_": 124
+          },
+          "structural_hash": "5ed941c1f698a6781c5398c77ad4ce33775642386d4f9f31eeb323b0329f95f0",
+          "sim_time_ms": 31.72,
+          "synth_time_ms": 971.18
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 3.921612,
+        "normalized_weight": 0.339598,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      },
+      {
+        "uid": 1,
+        "hotkey": "5DDGckzSn7VQE5Xy2pm2NGNodxFjY5pWgho8gYQgbqUQCxMD",
+        "solver_name": "evolutionary_yosys_search",
+        "submitted_at_ns": 1797297519027912583,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1371,
+          "logic_depth": 43,
+          "ppa_cost": 10213.95,
+          "cell_counts": {
+            "$_AND_": 267,
+            "$_MUX_": 1,
+            "$_NAND_": 515,
+            "$_NOR_": 15,
+            "$_NOT_": 76,
+            "$_OR_": 163,
+            "$_XNOR_": 225,
+            "$_XOR_": 109
+          },
+          "structural_hash": "05dbcd63697a10a224551c7e8c4f39a1d4b6d78662d06abf3645ef27cbf72029",
+          "sim_time_ms": 70.38,
+          "synth_time_ms": 1344.18
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 7.626184,
+        "normalized_weight": 0.660402,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      }
+    ],
+    "rejected_replays": 2,
+    "judge_ms": 4036.3371279999997,
+    "process_ms": 7048.118565999999,
+    "challenge_id": "fir_filter_e1_70f5855868"
+  },
+  {
+    "host": {
+      "hostname": "runnervmdxvd2",
+      "python": "3.12.12",
+      "cpus": 4,
+      "image": "20261129.29.1",
+      "utc_ns": 1797297523026226678
+    },
+    "baseline": {
+      "passed": true,
+      "stage_failed": null,
+      "error_message": null,
+      "gate_count": 1373,
+      "logic_depth": 46,
+      "ppa_cost": 10846.7,
+      "cell_counts": {
+        "$_AND_": 181,
+        "$_MUX_": 5,
+        "$_NAND_": 635,
+        "$_NOR_": 1,
+        "$_NOT_": 33,
+        "$_OR_": 22,
+        "$_XNOR_": 98,
+        "$_XOR_": 398
+      },
+      "structural_hash": "bd88c4db0b844c63144a4db0ba188987797596fd620ecf85f566a7c1641cd78f",
+      "sim_time_ms": 13.28,
+      "synth_time_ms": 860.62
+    },
+    "vectors": 80,
+    "scores": [
+      {
+        "uid": 0,
+        "hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "submitted_at_ns": 1797297521388220865,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1100,
+          "logic_depth": 43,
+          "ppa_cost": 8195.0,
+          "cell_counts": {
+            "$_AND_": 252,
+            "$_MUX_": 10,
+            "$_NAND_": 378,
+            "$_NOR_": 2,
+            "$_NOT_": 78,
+            "$_OR_": 96,
+            "$_XNOR_": 147,
+            "$_XOR_": 137
+          },
+          "structural_hash": "82a772ad60e4e2ee34eca5953395e69039d3ffb8a9924ca7300137be2faf5120",
+          "sim_time_ms": 19.22,
+          "synth_time_ms": 705.68
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 2.015448,
+        "normalized_weight": 0.457658,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      },
+      {
+        "uid": 1,
+        "hotkey": "5DDGckzSn7VQE5Xy2pm2NGNodxFjY5pWgho8gYQgbqUQCxMD",
+        "solver_name": "evolutionary_yosys_search",
+        "submitted_at_ns": 1797297522141360124,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1169,
+          "logic_depth": 37,
+          "ppa_cost": 7656.95,
+          "cell_counts": {
+            "$_AND_": 288,
+            "$_MUX_": 12,
+            "$_NAND_": 397,
+            "$_NOR_": 13,
+            "$_NOT_": 79,
+            "$_OR_": 87,
+            "$_XNOR_": 153,
+            "$_XOR_": 140
+          },
+          "structural_hash": "f719d39aa3f2ab9e32f476cab3f3f8c58d99da443b3102525e1004dc3e43c470",
+          "sim_time_ms": 36.49,
+          "synth_time_ms": 816.54
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 2.388386,
+        "normalized_weight": 0.542342,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      }
+    ],
+    "rejected_replays": 2,
+    "judge_ms": 2546.8159220000075,
+    "process_ms": 9594.976712000005,
+    "challenge_id": "mac_tile_e2_cf38eb0826"
+  },
+  {
+    "host": {
+      "hostname": "runnervmdxvd2",
+      "python": "3.12.12",
+      "cpus": 4,
+      "image": "20261129.29.1",
+      "utc_ns": 1797297523795726936
+    },
+    "baseline": {
+      "passed": true,
+      "stage_failed": null,
+      "error_message": null,
+      "gate_count": 82,
+      "logic_depth": 41,
+      "ppa_cost": 586.3,
+      "cell_counts": {
+        "$_NOT_": 2,
+        "$_XNOR_": 65,
+        "$_XOR_": 15
+      },
+      "structural_hash": "8a14f4751e737f9ab2f4e42972a6cac8af63061366332d8ea8bc69a7e04d2854",
+      "sim_time_ms": 42.92,
+      "synth_time_ms": 384.72
+    },
+    "vectors": 80,
+    "scores": [
+      {
+        "uid": 0,
+        "hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "submitted_at_ns": 1797297523457427107,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 48,
+          "logic_depth": 5,
+          "ppa_cost": 84.0,
+          "cell_counts": {
+            "$_XNOR_": 35,
+            "$_XOR_": 13
+          },
+          "structural_hash": "d8e0930459f4bfa1bd4e594c4985d2e37f1de2cdd996776e9792d337fd7a9ea4",
+          "sim_time_ms": 13.29,
+          "synth_time_ms": 162.45
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 25.0,
+        "normalized_weight": 0.5,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      },
+      {
+        "uid": 1,
+        "hotkey": "5DDGckzSn7VQE5Xy2pm2NGNodxFjY5pWgho8gYQgbqUQCxMD",
+        "solver_name": "evolutionary_yosys_search",
+        "submitted_at_ns": 1797297523635923504,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 49,
+          "logic_depth": 5,
+          "ppa_cost": 85.75,
+          "cell_counts": {
+            "$_XNOR_": 33,
+            "$_XOR_": 16
+          },
+          "structural_hash": "a3f7976d2ac25240d0feef827f9c4f6092235c65b0ebea41a7215c1252e2b582",
+          "sim_time_ms": 13.42,
+          "synth_time_ms": 143.9
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 25.0,
+        "normalized_weight": 0.5,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      }
+    ],
+    "rejected_replays": 2,
+    "judge_ms": 769.4539049999918,
+    "process_ms": 10364.473187000001,
+    "challenge_id": "crc_engine_e3_fe405caab5"
+  },
+  {
+    "host": {
+      "hostname": "runnervmdxvd2",
+      "python": "3.12.12",
+      "cpus": 4,
+      "image": "20261129.29.1",
+      "utc_ns": 1797297526895989967
+    },
+    "baseline": {
+      "passed": true,
+      "stage_failed": null,
+      "error_message": null,
+      "gate_count": 1674,
+      "logic_depth": 65,
+      "ppa_cost": 17995.5,
+      "cell_counts": {
+        "$_AND_": 198,
+        "$_MUX_": 6,
+        "$_NAND_": 694,
+        "$_NOR_": 15,
+        "$_NOT_": 51,
+        "$_OR_": 99,
+        "$_XNOR_": 142,
+        "$_XOR_": 469
+      },
+      "structural_hash": "fcf42a6c072a38018280c76289f0d88bff0448f5881b904d7ab96ce2e62b67dd",
+      "sim_time_ms": 11.9,
+      "synth_time_ms": 1056.06
+    },
+    "vectors": 80,
+    "scores": [
+      {
+        "uid": 0,
+        "hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "submitted_at_ns": 1797297524905702444,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1028,
+          "logic_depth": 54,
+          "ppa_cost": 9354.8,
+          "cell_counts": {
+            "$_AND_": 212,
+            "$_MUX_": 1,
+            "$_NAND_": 385,
+            "$_NOR_": 12,
+            "$_NOT_": 71,
+            "$_OR_": 146,
+            "$_XNOR_": 146,
+            "$_XOR_": 55
+          },
+          "structural_hash": "0a8d233d34415b2db8ad89786cbcba3b8fba55b0d994f0629e2e50e1106f41d9",
+          "sim_time_ms": 24.07,
+          "synth_time_ms": 746.47
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 5.132436,
+        "normalized_weight": 0.28476,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      },
+      {
+        "uid": 1,
+        "hotkey": "5DDGckzSn7VQE5Xy2pm2NGNodxFjY5pWgho8gYQgbqUQCxMD",
+        "solver_name": "evolutionary_yosys_search",
+        "submitted_at_ns": 1797297525702894872,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1061,
+          "logic_depth": 34,
+          "ppa_cost": 6472.1,
+          "cell_counts": {
+            "$_AND_": 208,
+            "$_MUX_": 1,
+            "$_NAND_": 420,
+            "$_NOR_": 24,
+            "$_NOT_": 62,
+            "$_OR_": 119,
+            "$_XNOR_": 157,
+            "$_XOR_": 70
+          },
+          "structural_hash": "74817c68ca0d0cdd43be7bb4aed70206e0ccb75cfe43a36c3047798076defaa8",
+          "sim_time_ms": 68.77,
+          "synth_time_ms": 1094.08
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 12.891301,
+        "normalized_weight": 0.71524,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      }
+    ],
+    "rejected_replays": 2,
+    "judge_ms": 3100.230969000009,
+    "process_ms": 13464.739914999995,
+    "challenge_id": "pid_datapath_e4_7c0ecf41b2"
+  },
+  {
+    "host": {
+      "hostname": "runnervmdxvd2",
+      "python": "3.12.12",
+      "cpus": 4,
+      "image": "20261129.29.1",
+      "utc_ns": 1797297530395575123
+    },
+    "baseline": {
+      "passed": true,
+      "stage_failed": null,
+      "error_message": null,
+      "gate_count": 1920,
+      "logic_depth": 57,
+      "ppa_cost": 18336.0,
+      "cell_counts": {
+        "$_AND_": 243,
+        "$_MUX_": 19,
+        "$_NAND_": 718,
+        "$_NOR_": 18,
+        "$_NOT_": 40,
+        "$_OR_": 118,
+        "$_XNOR_": 198,
+        "$_XOR_": 566
+      },
+      "structural_hash": "e9a5e0828011a2f6de0d1503347d78be801d004bf9a3d12d82cfcc9a7efafc93",
+      "sim_time_ms": 11.8,
+      "synth_time_ms": 1058.14
+    },
+    "vectors": 80,
+    "scores": [
+      {
+        "uid": 0,
+        "hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "submitted_at_ns": 1797297528047698791,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1028,
+          "logic_depth": 59,
+          "ppa_cost": 10125.8,
+          "cell_counts": {
+            "$_AND_": 127,
+            "$_NAND_": 412,
+            "$_NOR_": 17,
+            "$_NOT_": 78,
+            "$_OR_": 109,
+            "$_XNOR_": 160,
+            "$_XOR_": 125
+          },
+          "structural_hash": "29deaf86b190de5c71e11fb3d1ede5924d229cae4873d9ea79455497ba1df41e",
+          "sim_time_ms": 35.54,
+          "synth_time_ms": 859.08
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 4.412535,
+        "normalized_weight": 0.387294,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      },
+      {
+        "uid": 1,
+        "hotkey": "5DDGckzSn7VQE5Xy2pm2NGNodxFjY5pWgho8gYQgbqUQCxMD",
+        "solver_name": "evolutionary_yosys_search",
+        "submitted_at_ns": 1797297528969255014,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1109,
+          "logic_depth": 44,
+          "ppa_cost": 8428.4,
+          "cell_counts": {
+            "$_AND_": 219,
+            "$_MUX_": 2,
+            "$_NAND_": 413,
+            "$_NOR_": 13,
+            "$_NOT_": 67,
+            "$_OR_": 124,
+            "$_XNOR_": 175,
+            "$_XOR_": 96
+          },
+          "structural_hash": "16014a06a1e415090ad7125cf57ecdce8be33a9066fc51c5baee165f5fbccd66",
+          "sim_time_ms": 119.95,
+          "synth_time_ms": 1275.05
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 6.980695,
+        "normalized_weight": 0.612706,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      }
+    ],
+    "rejected_replays": 2,
+    "judge_ms": 3499.5438159999994,
+    "process_ms": 16964.323191000007,
+    "challenge_id": "fir_filter_e5_fc7579953c"
+  },
+  {
+    "host": {
+      "hostname": "runnervmdxvd2",
+      "python": "3.12.12",
+      "cpus": 4,
+      "image": "20261129.29.1",
+      "utc_ns": 1797297533190780888
+    },
+    "baseline": {
+      "passed": true,
+      "stage_failed": null,
+      "error_message": null,
+      "gate_count": 1553,
+      "logic_depth": 48,
+      "ppa_cost": 12734.6,
+      "cell_counts": {
+        "$_AND_": 187,
+        "$_MUX_": 8,
+        "$_NAND_": 736,
+        "$_NOR_": 5,
+        "$_NOT_": 38,
+        "$_OR_": 27,
+        "$_XNOR_": 83,
+        "$_XOR_": 469
+      },
+      "structural_hash": "684f26d03b61b520d2f83da5fb4013730b40b07a7e8d33ca76bf2e08e595faef",
+      "sim_time_ms": 15.76,
+      "synth_time_ms": 979.98
+    },
+    "vectors": 80,
+    "scores": [
+      {
+        "uid": 0,
+        "hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "submitted_at_ns": 1797297531430592561,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1242,
+          "logic_depth": 48,
+          "ppa_cost": 10184.4,
+          "cell_counts": {
+            "$_AND_": 277,
+            "$_MUX_": 11,
+            "$_NAND_": 454,
+            "$_NOR_": 4,
+            "$_NOT_": 85,
+            "$_OR_": 118,
+            "$_XNOR_": 140,
+            "$_XOR_": 153
+          },
+          "structural_hash": "15e406700bfacb4f3dc89bea17da8079af30f51b3abeafc0f37a4666ff9bbee5",
+          "sim_time_ms": 20.04,
+          "synth_time_ms": 772.62
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 1.748335,
+        "normalized_weight": 0.431039,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      },
+      {
+        "uid": 1,
+        "hotkey": "5DDGckzSn7VQE5Xy2pm2NGNodxFjY5pWgho8gYQgbqUQCxMD",
+        "solver_name": "evolutionary_yosys_search",
+        "submitted_at_ns": 1797297532254421420,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 1302,
+          "logic_depth": 40,
+          "ppa_cost": 9114.0,
+          "cell_counts": {
+            "$_AND_": 311,
+            "$_MUX_": 14,
+            "$_NAND_": 439,
+            "$_NOR_": 13,
+            "$_NOT_": 86,
+            "$_OR_": 108,
+            "$_XNOR_": 170,
+            "$_XOR_": 161
+          },
+          "structural_hash": "7ae157db47d0f5829b0c62be892d500770bcb61dcf15d6c8eef3d8a222074f31",
+          "sim_time_ms": 26.64,
+          "synth_time_ms": 876.53
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 2.30776,
+        "normalized_weight": 0.568961,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      }
+    ],
+    "rejected_replays": 2,
+    "judge_ms": 2795.168680999993,
+    "process_ms": 19759.531251,
+    "challenge_id": "mac_tile_e6_718edef4ce"
+  },
+  {
+    "host": {
+      "hostname": "runnervmdxvd2",
+      "python": "3.12.12",
+      "cpus": 4,
+      "image": "20261129.29.1",
+      "utc_ns": 1797297533692241361
+    },
+    "baseline": {
+      "passed": true,
+      "stage_failed": null,
+      "error_message": null,
+      "gate_count": 33,
+      "logic_depth": 9,
+      "ppa_cost": 77.55,
+      "cell_counts": {
+        "$_NOT_": 1,
+        "$_XNOR_": 23,
+        "$_XOR_": 9
+      },
+      "structural_hash": "266ec73000b57e8c97deec1e320f5a65f70d61b1101eb43a244cfc1f6f447a64",
+      "sim_time_ms": 23.74,
+      "synth_time_ms": 190.52
+    },
+    "vectors": 80,
+    "scores": [
+      {
+        "uid": 0,
+        "hotkey": "5DcPSU6A2WyNW7J3xXDC99rWd2bSaWJzbGgrACLsmJY8KRy2",
+        "solver_name": "optimized_rtl_synth",
+        "submitted_at_ns": 1797297533407305540,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 26,
+          "logic_depth": 4,
+          "ppa_cost": 41.6,
+          "cell_counts": {
+            "$_XNOR_": 17,
+            "$_XOR_": 9
+          },
+          "structural_hash": "83801e4ba8879c56351ce039fa0dfdc8ae616d288bc61d53c05111d23c593950",
+          "sim_time_ms": 12.1,
+          "synth_time_ms": 127.02
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 4.744836,
+        "normalized_weight": 0.546185,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      },
+      {
+        "uid": 1,
+        "hotkey": "5DDGckzSn7VQE5Xy2pm2NGNodxFjY5pWgho8gYQgbqUQCxMD",
+        "solver_name": "evolutionary_yosys_search",
+        "submitted_at_ns": 1797297533548498894,
+        "verification": {
+          "passed": true,
+          "stage_failed": null,
+          "error_message": null,
+          "gate_count": 28,
+          "logic_depth": 4,
+          "ppa_cost": 44.8,
+          "cell_counts": {
+            "$_XNOR_": 21,
+            "$_XOR_": 7
+          },
+          "structural_hash": "326a5b6f824279e268822b3f83ab87aa9496c02522da0e4b2b9471f90a8bbbd0",
+          "sim_time_ms": 12.03,
+          "synth_time_ms": 129.79
+        },
+        "is_duplicate": false,
+        "duplicate_of_hotkey": null,
+        "raw_score": 3.942389,
+        "normalized_weight": 0.453815,
+        "ema_weight": 0.0,
+        "rtl_code": null
+      }
+    ],
+    "rejected_replays": 2,
+    "judge_ms": 501.41587999999615,
+    "process_ms": 20260.986646999994,
+    "challenge_id": "crc_engine_e7_dd5b02d718"
+  }
+]

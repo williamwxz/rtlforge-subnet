@@ -1,0 +1,319 @@
+[
+  {
+    "challenge_id": "pid_datapath_e0_043b024300",
+    "epoch": 0,
+    "family": "pid_datapath",
+    "seed": "block_8662294_netuid_723",
+    "module_name": "pid_datapath_e0",
+    "port_declaration": "module pid_datapath_e0 (\n    input  wire signed [15:0] err,\n    input  wire signed [15:0] err_prev,\n    input  wire signed [15:0] err_integ,\n    output wire signed [15:0] ctrl_out\n);",
+    "specification": "Implement a purely combinational 16-bit fixed-point (Q4.6) robotics motor-control PID datapath.\n- Compute exact signed sum: raw = (478 * err) + (144 * err_integ) + (154 * (err - err_prev)).\n- Arithmetic right shift: scaled = raw >>> 6.\n- Saturate `scaled` to signed range [-23354, 27487] to produce 16-bit `ctrl_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "data_width": 16,
+      "gain_width": 10,
+      "frac_bits": 6,
+      "kp": 478,
+      "ki": 144,
+      "kd": 154,
+      "out_min": -23354,
+      "out_max": 27487
+    }
+  },
+  {
+    "challenge_id": "fir_filter_e100_a779c4d2ba",
+    "epoch": 100,
+    "family": "fir_filter",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "fir_filter_e100",
+    "port_declaration": "module fir_filter_e100 (\n    input  wire [83:0] x_vec,\n    output wire signed [24:0] y_out\n);",
+    "specification": "Implement a purely combinational 7-tap signed FIR filter.\n- Input `x_vec` packs 7 signed 12-bit samples: x[i] = $signed(x_vec[(i+1)*12-1 : i*12]) for i = 0..6.\n- Integer tap coefficients: [168, 223, 498, -441, 498, 223, 168].\n- Output `y_out` is exact signed 25-bit sum: sum_{i=0}^{6} x[i] * coeff[i].\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "taps": 7,
+      "data_width": 12,
+      "coeff_width": 10,
+      "out_width": 25,
+      "coeffs": [
+        168,
+        223,
+        498,
+        -441,
+        498,
+        223,
+        168
+      ]
+    }
+  },
+  {
+    "challenge_id": "mac_tile_e100_0b938295f8",
+    "epoch": 100,
+    "family": "mac_tile",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "mac_tile_e100",
+    "port_declaration": "module mac_tile_e100 (\n    input  wire [15:0] a_vec,\n    input  wire [15:0] b_vec,\n    input  wire signed [15:0] bias,\n    output wire signed [15:0] acc_out\n);",
+    "specification": "Implement a purely combinational Edge-AI INT4 4-lane vectorized MAC tile.\n- Inputs `a_vec` and `b_vec` each pack 4 signed 4-bit lanes.\n- Compute signed 16-bit sum: acc = bias + sum_{i=0}^{3} a[i] * b[i].\n- Apply upper saturation clamp at 511 to produce signed 16-bit `acc_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "lanes": 4,
+      "input_width": 4,
+      "acc_width": 16,
+      "apply_relu": false,
+      "clamp_max": 511
+    }
+  },
+  {
+    "challenge_id": "crc_engine_e100_1adb1d2336",
+    "epoch": 100,
+    "family": "crc_engine",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "crc_engine_e100",
+    "port_declaration": "module crc_engine_e100 (\n    input  wire [15:0] crc_in,\n    input  wire [15:0] data_in,\n    output wire [15:0] crc_out\n);",
+    "specification": "Implement a purely combinational MSB-first CRC-16 update engine over 16-bit data.\n- Start state: c = crc_in ^ 0x88ab.\n- For i = 15 down to 0: fb = c[15] ^ data_in[i]; c = (c << 1) ^ (fb ? 0xde0f : 0).\n- Output: crc_out = c ^ 0x175f.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "crc_width": 16,
+      "data_width": 16,
+      "poly": 56847,
+      "init_xor": 34987,
+      "final_xor": 5983
+    }
+  },
+  {
+    "challenge_id": "pid_datapath_e100_f8a6404a3e",
+    "epoch": 100,
+    "family": "pid_datapath",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "pid_datapath_e100",
+    "port_declaration": "module pid_datapath_e100 (\n    input  wire signed [11:0] err,\n    input  wire signed [11:0] err_prev,\n    input  wire signed [11:0] err_integ,\n    output wire signed [11:0] ctrl_out\n);",
+    "specification": "Implement a purely combinational 12-bit fixed-point (Q4.5) robotics motor-control PID datapath.\n- Compute exact signed sum: raw = (165 * err) + (47 * err_integ) + (189 * (err - err_prev)).\n- Arithmetic right shift: scaled = raw >>> 5.\n- Saturate `scaled` to signed range [-1160, 1612] to produce 12-bit `ctrl_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "data_width": 12,
+      "gain_width": 9,
+      "frac_bits": 5,
+      "kp": 165,
+      "ki": 47,
+      "kd": 189,
+      "out_min": -1160,
+      "out_max": 1612
+    }
+  },
+  {
+    "challenge_id": "fir_filter_e101_77cd98c0e2",
+    "epoch": 101,
+    "family": "fir_filter",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "fir_filter_e101",
+    "port_declaration": "module fir_filter_e101 (\n    input  wire [95:0] x_vec,\n    output wire signed [28:0] y_out\n);",
+    "specification": "Implement a purely combinational 6-tap signed FIR filter.\n- Input `x_vec` packs 6 signed 16-bit samples: x[i] = $signed(x_vec[(i+1)*16-1 : i*16]) for i = 0..5.\n- Integer tap coefficients: [471, 464, 351, 351, 464, 471].\n- Output `y_out` is exact signed 29-bit sum: sum_{i=0}^{5} x[i] * coeff[i].\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "taps": 6,
+      "data_width": 16,
+      "coeff_width": 10,
+      "out_width": 29,
+      "coeffs": [
+        471,
+        464,
+        351,
+        351,
+        464,
+        471
+      ]
+    }
+  },
+  {
+    "challenge_id": "mac_tile_e101_4cd5031047",
+    "epoch": 101,
+    "family": "mac_tile",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "mac_tile_e101",
+    "port_declaration": "module mac_tile_e101 (\n    input  wire [39:0] a_vec,\n    input  wire [39:0] b_vec,\n    input  wire signed [21:0] bias,\n    output wire signed [21:0] acc_out\n);",
+    "specification": "Implement a purely combinational Edge-AI INT8 5-lane vectorized MAC tile.\n- Inputs `a_vec` and `b_vec` each pack 5 signed 8-bit lanes.\n- Compute signed 22-bit sum: acc = bias + sum_{i=0}^{4} a[i] * b[i].\n- Apply upper saturation clamp at 262143 to produce signed 22-bit `acc_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "lanes": 5,
+      "input_width": 8,
+      "acc_width": 22,
+      "apply_relu": false,
+      "clamp_max": 262143
+    }
+  },
+  {
+    "challenge_id": "crc_engine_e101_11c50433d1",
+    "epoch": 101,
+    "family": "crc_engine",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "crc_engine_e101",
+    "port_declaration": "module crc_engine_e101 (\n    input  wire [15:0] crc_in,\n    input  wire [7:0] data_in,\n    output wire [15:0] crc_out\n);",
+    "specification": "Implement a purely combinational MSB-first CRC-16 update engine over 8-bit data.\n- Start state: c = crc_in ^ 0x2dfa.\n- For i = 7 down to 0: fb = c[15] ^ data_in[i]; c = (c << 1) ^ (fb ? 0xc5df : 0).\n- Output: crc_out = c ^ 0xd2e0.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "crc_width": 16,
+      "data_width": 8,
+      "poly": 50655,
+      "init_xor": 11770,
+      "final_xor": 53984
+    }
+  },
+  {
+    "challenge_id": "pid_datapath_e101_73972543ca",
+    "epoch": 101,
+    "family": "pid_datapath",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "pid_datapath_e101",
+    "port_declaration": "module pid_datapath_e101 (\n    input  wire signed [11:0] err,\n    input  wire signed [11:0] err_prev,\n    input  wire signed [11:0] err_integ,\n    output wire signed [11:0] ctrl_out\n);",
+    "specification": "Implement a purely combinational 12-bit fixed-point (Q4.5) robotics motor-control PID datapath.\n- Compute exact signed sum: raw = (123 * err) + (126 * err_integ) + (167 * (err - err_prev)).\n- Arithmetic right shift: scaled = raw >>> 5.\n- Saturate `scaled` to signed range [-1448, 1442] to produce 12-bit `ctrl_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "data_width": 12,
+      "gain_width": 9,
+      "frac_bits": 5,
+      "kp": 123,
+      "ki": 126,
+      "kd": 167,
+      "out_min": -1448,
+      "out_max": 1442
+    }
+  },
+  {
+    "challenge_id": "fir_filter_e102_901e069eb5",
+    "epoch": 102,
+    "family": "fir_filter",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "fir_filter_e102",
+    "port_declaration": "module fir_filter_e102 (\n    input  wire [71:0] x_vec,\n    output wire signed [24:0] y_out\n);",
+    "specification": "Implement a purely combinational 6-tap signed FIR filter.\n- Input `x_vec` packs 6 signed 12-bit samples: x[i] = $signed(x_vec[(i+1)*12-1 : i*12]) for i = 0..5.\n- Integer tap coefficients: [228, 495, -68, -68, 495, 228].\n- Output `y_out` is exact signed 25-bit sum: sum_{i=0}^{5} x[i] * coeff[i].\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "taps": 6,
+      "data_width": 12,
+      "coeff_width": 10,
+      "out_width": 25,
+      "coeffs": [
+        228,
+        495,
+        -68,
+        -68,
+        495,
+        228
+      ]
+    }
+  },
+  {
+    "challenge_id": "mac_tile_e102_0ea2bce119",
+    "epoch": 102,
+    "family": "mac_tile",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "mac_tile_e102",
+    "port_declaration": "module mac_tile_e102 (\n    input  wire [31:0] a_vec,\n    input  wire [31:0] b_vec,\n    input  wire signed [21:0] bias,\n    output wire signed [21:0] acc_out\n);",
+    "specification": "Implement a purely combinational Edge-AI INT8 4-lane vectorized MAC tile.\n- Inputs `a_vec` and `b_vec` each pack 4 signed 8-bit lanes.\n- Compute signed 22-bit sum: acc = bias + sum_{i=0}^{3} a[i] * b[i].\n- Apply upper saturation clamp at 32767 to produce signed 22-bit `acc_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "lanes": 4,
+      "input_width": 8,
+      "acc_width": 22,
+      "apply_relu": false,
+      "clamp_max": 32767
+    }
+  },
+  {
+    "challenge_id": "crc_engine_e102_1f25acc77f",
+    "epoch": 102,
+    "family": "crc_engine",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "crc_engine_e102",
+    "port_declaration": "module crc_engine_e102 (\n    input  wire [7:0] crc_in,\n    input  wire [7:0] data_in,\n    output wire [7:0] crc_out\n);",
+    "specification": "Implement a purely combinational MSB-first CRC-8 update engine over 8-bit data.\n- Start state: c = crc_in ^ 0xc0.\n- For i = 7 down to 0: fb = c[7] ^ data_in[i]; c = (c << 1) ^ (fb ? 0xff : 0).\n- Output: crc_out = c ^ 0xa9.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "crc_width": 8,
+      "data_width": 8,
+      "poly": 255,
+      "init_xor": 192,
+      "final_xor": 169
+    }
+  },
+  {
+    "challenge_id": "pid_datapath_e102_6a37641764",
+    "epoch": 102,
+    "family": "pid_datapath",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "pid_datapath_e102",
+    "port_declaration": "module pid_datapath_e102 (\n    input  wire signed [15:0] err,\n    input  wire signed [15:0] err_prev,\n    input  wire signed [15:0] err_integ,\n    output wire signed [15:0] ctrl_out\n);",
+    "specification": "Implement a purely combinational 16-bit fixed-point (Q4.6) robotics motor-control PID datapath.\n- Compute exact signed sum: raw = (418 * err) + (229 * err_integ) + (189 * (err - err_prev)).\n- Arithmetic right shift: scaled = raw >>> 6.\n- Saturate `scaled` to signed range [-21221, 27559] to produce 16-bit `ctrl_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "data_width": 16,
+      "gain_width": 10,
+      "frac_bits": 6,
+      "kp": 418,
+      "ki": 229,
+      "kd": 189,
+      "out_min": -21221,
+      "out_max": 27559
+    }
+  },
+  {
+    "challenge_id": "fir_filter_e103_b1592ac6ad",
+    "epoch": 103,
+    "family": "fir_filter",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "fir_filter_e103",
+    "port_declaration": "module fir_filter_e103 (\n    input  wire [69:0] x_vec,\n    output wire signed [22:0] y_out\n);",
+    "specification": "Implement a purely combinational 7-tap signed FIR filter.\n- Input `x_vec` packs 7 signed 10-bit samples: x[i] = $signed(x_vec[(i+1)*10-1 : i*10]) for i = 0..6.\n- Integer tap coefficients: [161, -138, -462, -82, -462, -138, 161].\n- Output `y_out` is exact signed 23-bit sum: sum_{i=0}^{6} x[i] * coeff[i].\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "taps": 7,
+      "data_width": 10,
+      "coeff_width": 10,
+      "out_width": 23,
+      "coeffs": [
+        161,
+        -138,
+        -462,
+        -82,
+        -462,
+        -138,
+        161
+      ]
+    }
+  },
+  {
+    "challenge_id": "mac_tile_e103_8ee27c24a0",
+    "epoch": 103,
+    "family": "mac_tile",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "mac_tile_e103",
+    "port_declaration": "module mac_tile_e103 (\n    input  wire [55:0] a_vec,\n    input  wire [55:0] b_vec,\n    input  wire signed [21:0] bias,\n    output wire signed [21:0] acc_out\n);",
+    "specification": "Implement a purely combinational Edge-AI INT8 7-lane vectorized MAC tile.\n- Inputs `a_vec` and `b_vec` each pack 7 signed 8-bit lanes.\n- Compute signed 22-bit sum: acc = bias + sum_{i=0}^{6} a[i] * b[i].\n- Apply ReLU (clamp negative values to 0) to produce signed 22-bit `acc_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "lanes": 7,
+      "input_width": 8,
+      "acc_width": 22,
+      "apply_relu": true,
+      "clamp_max": null
+    }
+  },
+  {
+    "challenge_id": "crc_engine_e103_29142c38a1",
+    "epoch": 103,
+    "family": "crc_engine",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "crc_engine_e103",
+    "port_declaration": "module crc_engine_e103 (\n    input  wire [15:0] crc_in,\n    input  wire [15:0] data_in,\n    output wire [15:0] crc_out\n);",
+    "specification": "Implement a purely combinational MSB-first CRC-16 update engine over 16-bit data.\n- Start state: c = crc_in ^ 0x97b3.\n- For i = 15 down to 0: fb = c[15] ^ data_in[i]; c = (c << 1) ^ (fb ? 0xc4b5 : 0).\n- Output: crc_out = c ^ 0x9739.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "crc_width": 16,
+      "data_width": 16,
+      "poly": 50357,
+      "init_xor": 38835,
+      "final_xor": 38713
+    }
+  },
+  {
+    "challenge_id": "pid_datapath_e103_114838ba2c",
+    "epoch": 103,
+    "family": "pid_datapath",
+    "seed": "rtlforge:heldout:v1",
+    "module_name": "pid_datapath_e103",
+    "port_declaration": "module pid_datapath_e103 (\n    input  wire signed [15:0] err,\n    input  wire signed [15:0] err_prev,\n    input  wire signed [15:0] err_integ,\n    output wire signed [15:0] ctrl_out\n);",
+    "specification": "Implement a purely combinational 16-bit fixed-point (Q4.7) robotics motor-control PID datapath.\n- Compute exact signed sum: raw = (363 * err) + (397 * err_integ) + (505 * (err - err_prev)).\n- Arithmetic right shift: scaled = raw >>> 7.\n- Saturate `scaled` to signed range [-24382, 24502] to produce 16-bit `ctrl_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+    "parameters": {
+      "data_width": 16,
+      "gain_width": 11,
+      "frac_bits": 7,
+      "kp": 363,
+      "ki": 397,
+      "kd": 505,
+      "out_min": -24382,
+      "out_max": 24502
+    }
+  }
+]

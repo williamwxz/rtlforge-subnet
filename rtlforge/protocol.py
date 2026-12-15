@@ -44,7 +44,7 @@ class SolveResponse(BaseModel):
 
 
 class VerificationResult(BaseModel):
-    """Deterministic output of the sandboxed EDA verification pipeline."""
+    """Sampled output of the EDA verification pipeline."""
 
     passed: bool
     stage_failed: str | None = None
@@ -82,6 +82,8 @@ class EpochTelemetry(BaseModel):
     challenge_id: str
     family: ChallengeFamily
     module_name: str
+    validation_policy: str = "legacy"
+    sampled_vectors: int = 0
     baseline_gate_count: int
     baseline_logic_depth: int
     baseline_ppa_cost: float

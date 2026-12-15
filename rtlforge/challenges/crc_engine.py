@@ -169,4 +169,5 @@ def generate_crc_challenge(seed: str, epoch: int) -> ChallengeInstance:
         hidden_testbench="\n".join(tb_lines) + "\n",
         baseline_rtl=baseline_rtl,
         num_test_vectors=len(vectors),
+        public_inputs=tuple(vectors),
     )

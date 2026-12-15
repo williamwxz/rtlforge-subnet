@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from rtlforge.protocol import ChallengeFamily, PublicChallengeSpec
 
@@ -17,6 +17,9 @@ class ChallengeInstance:
     hidden_testbench: str
     baseline_rtl: str
     num_test_vectors: int
+    public_inputs: tuple[tuple[int, ...], ...] = field(default=(), repr=False)
+    public_words: tuple[int, ...] = field(default=(), repr=False)
+    private_vectors: str = field(default="", repr=False)
 
 
 def derive_rng(seed: str, family: ChallengeFamily, epoch: int) -> tuple[random.Random, str]:

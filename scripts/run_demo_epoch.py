@@ -16,7 +16,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Run multi-epoch 4-miner RTLForge validation with live btauth/1 FastAPI miners."
     )
-    parser.add_argument("--epochs", type=int, default=8, help="Number of epochs to run (default: 8).")
+    parser.add_argument(
+        "--epochs", type=int, default=8, help="Number of epochs to run (default: 8)."
+    )
     parser.add_argument(
         "--seed-prefix",
         type=str,
@@ -44,7 +46,9 @@ def main() -> int:
     print_summary_table(summary)
 
     # Print per-epoch proxy comparison table across Baseline, Optimized, and Evolutionary.
-    cmp_table = Table(title="Per-Epoch Proxy Cost Reduction (Baseline vs Optimized vs Evolutionary)")
+    cmp_table = Table(
+        title="Per-Epoch Proxy Cost Reduction (Baseline vs Optimized vs Evolutionary)"
+    )
     cmp_table.add_column("Epoch", justify="right")
     cmp_table.add_column("Family")
     cmp_table.add_column("Baseline (G / D / Proxy)", justify="right")
@@ -53,37 +57,41 @@ def main() -> int:
     cmp_table.add_column("Best Gain", justify="right")
     cmp_table.add_column("Adversary Outcome")
 
+    def details(v):
+        if not v["passed"]:
+            return f"Failed {v['stage_failed']}"
+        return f"{v['gate_count']} / {v['logic_depth']} / {v['ppa_cost']:.1f}"
+
     for ep in summary["epochs"]:
         subs = {s["uid"]: s for s in ep["submissions"]}
-        evol_v = subs[0]["verification"]
-        opt_v = subs[1]["verification"]
-        base_v = subs[2]["verification"]
-        adv_s = subs[3]
-        adv_v = adv_s["verification"]
-        best_ppa = min(evol_v["ppa_cost"], opt_v["ppa_cost"])
-        imp_pct = (1.0 - (best_ppa / base_v["ppa_cost"])) * 100.0
-        adv_outcome = (
-            "CAUGHT: duplicate hash -> 0.0"
-            if adv_s["is_duplicate"]
-            else f"REJECTED({adv_v['stage_failed']}) -> 0.0"
+        eligible = [
+            s["verification"]["ppa_cost"] for s in subs.values() if s["normalized_weight"] > 0
+        ]
+        gain = "No winner"
+        if eligible:
+            ratio = ep["baseline_ppa_cost"] / min(eligible)
+            gain = f"-{100 * (1 - 1 / ratio):.1f}% ({ratio:.2f}x)"
+        adv = subs[3]
+        reason = (
+            "Shared hash"
+            if adv["is_duplicate"]
+            else adv["verification"]["stage_failed"] or "Passed"
         )
         cmp_table.add_row(
             str(ep["epoch"]),
             ep["family"],
-            f"{base_v['gate_count']} / {base_v['logic_depth']} / {base_v['ppa_cost']:.1f}",
-            f"{opt_v['gate_count']} / {opt_v['logic_depth']} / {opt_v['ppa_cost']:.1f}",
-            f"{evol_v['gate_count']} / {evol_v['logic_depth']} / {evol_v['ppa_cost']:.1f}",
-            f"-{imp_pct:.1f}% ({base_v['ppa_cost'] / best_ppa:.2f}x)",
-            adv_outcome,
+            *(details(subs[i]["verification"]) for i in (2, 1, 0)),
+            gain,
+            f"{reason} -> {adv['normalized_weight']:.4f}",
         )
     console.print(cmp_table)
     console.print(f"[green]Telemetry written to {args.telemetry_out}[/green]")
 
-    # Enforce strict convergence assertions across all 4 miners.
-    w = summary["final_ema_weights"]
-    assert w["0"] > w["2"] > 0.0, f"Expected Evolutionary (UID 0) > Baseline (UID 2) > 0, got {w}"
-    assert w["1"] > w["2"] > 0.0, f"Expected Optimized (UID 1) > Baseline (UID 2) > 0, got {w}"
-    assert w["3"] == 0.0, f"Expected Adversarial (UID 3) == 0.0, got {w}"
+    for ep in summary["epochs"]:
+        for sub in ep["submissions"]:
+            v = sub["verification"]
+            if not v["passed"] or v["ppa_cost"] >= ep["baseline_ppa_cost"]:
+                assert sub["normalized_weight"] == sub["ema_weight"] == 0.0
     return 0
 
 

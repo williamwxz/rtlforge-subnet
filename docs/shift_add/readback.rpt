@@ -1,0 +1,95 @@
+seed 42 direct-3.0
+"detailedroute__route__drc_errors": 0,
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1384.26,
+Found 80 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+1.628363   slack (MET)
+0.129135   slack (MET)
+Total                3.587286e-04 2.567688e-04 2.793530e-05 6.434328e-04 100.0%
+
+seed 42 direct-1.7
+"detailedroute__route__drc_errors": 0,
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1385.06,
+Found 80 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+0.369047   slack (MET)
+0.128229   slack (MET)
+Total                6.329821e-04 4.542577e-04 2.795674e-05 1.115197e-03 100.0%
+
+seed 43 direct-3.0
+"detailedroute__route__drc_errors": 0,
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1384.26,
+Found 80 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+1.625826   slack (MET)
+0.128286   slack (MET)
+Total                3.587157e-04 2.561274e-04 2.793530e-05 6.427784e-04 100.0%
+
+seed 43 direct-1.7
+"detailedroute__route__drc_errors": 0,
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1385.06,
+Found 80 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+0.369922   slack (MET)
+0.129020   slack (MET)
+Total                6.329973e-04 4.526632e-04 2.795674e-05 1.113617e-03 100.0%
+
+seed 43 baseline-3.0
+"detailedroute__route__drc_errors": 0,
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 2293.45,
+Found 79 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+0.849975   slack (MET)
+0.131520   slack (MET)
+Total                5.394849e-04 4.297904e-04 4.771662e-05 1.016992e-03 100.0%
+
+seed 43 baseline-1.7
+"detailedroute__route__drc_errors": 0,
+"finish__timing__drv__setup_violation_count": 16,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 2683.94,
+Found 80 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+-0.122885   slack (VIOLATED)
+0.131935   slack (MET)
+Total                1.151769e-03 8.655456e-04 6.103341e-05 2.078348e-03 100.0%
+
+seed 43 evolutionary-3.0
+"detailedroute__route__drc_errors": 0,
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1585.36,
+Found 52 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+1.663008   slack (MET)
+0.131371   slack (MET)
+Total                3.846598e-04 2.994515e-04 3.263286e-05 7.167441e-04 100.0%
+
+seed 43 evolutionary-1.7
+"detailedroute__route__drc_errors": 0,
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1587.75,
+Found 52 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+0.362864   slack (MET)
+0.129194   slack (MET)
+Total                6.831393e-04 5.310880e-04 3.274769e-05 1.246975e-03 100.0%

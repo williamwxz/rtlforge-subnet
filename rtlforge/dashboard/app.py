@@ -25,8 +25,9 @@ from rtlforge.miner.solvers import (
     EvolutionarySolver,
     OptimizedSolver,
 )
-from rtlforge.protocol import ChallengeFamily
+from rtlforge.protocol import ChallengeFamily, MinerSubmissionRecord
 from rtlforge.validator.validator import (
+    POLICY,
     MinerTarget,
     RTLForgeValidator,
     _BackgroundMinerServer,
@@ -80,12 +81,8 @@ class DashboardState:
         # Rehydrate EMA tracker from existing epochs so live epochs continue smoothly.
         tracker = MovingAverageWeightTracker(alpha=validator.scoring_config.ema_alpha)
         for ep in self.data.get("epochs", []):
-            for sub in ep.get("submissions", []):
-                uid = int(sub["uid"])
-                prev = tracker.weights.get(uid, 0.0)
-                tracker.weights[uid] = (
-                    (1.0 - tracker.alpha) * prev + tracker.alpha * float(sub["normalized_weight"])
-                )
+            if ep.get("validation_policy") == POLICY:
+                tracker.update([MinerSubmissionRecord.model_validate(s) for s in ep["submissions"]])
         validator.weight_tracker = tracker
 
         allowed = {validator.hotkey_ss58}
@@ -157,11 +154,12 @@ class DashboardState:
 
             uids, final_weights = validator.weight_tracker.to_subtensor_payload()
             self.data["final_ema_weights"] = {
-                str(u): round(w, 6) for u, w in zip(uids, final_weights)
+                str(u): round(w, 6)
+                for u, w in validator.weight_tracker.normalized_weights().items()
             }
             self.data["set_weights_payload"] = {
                 "uids": uids,
-                "weights": [round(w, 6) for w in final_weights],
+                "weights": final_weights,
             }
 
             self.telemetry_path.parent.mkdir(parents=True, exist_ok=True)
@@ -239,9 +237,9 @@ cli = typer.Typer(add_completion=False, help="Launch the Live RTLForge Explorer 
 def serve(
     host: str = typer.Option("127.0.0.1", help="Bind host."),
     port: int = typer.Option(8080, help="Bind port."),
-    telemetry: Annotated[
-        Path, typer.Option(help="Path to telemetry JSON file.")
-    ] = Path("artifacts/demo_telemetry.json"),
+    telemetry: Annotated[Path, typer.Option(help="Path to telemetry JSON file.")] = Path(
+        "artifacts/demo_telemetry.json"
+    ),
 ) -> None:
     """Start the interactive RTLForge Explorer UI."""
     app = create_dashboard_app(telemetry_path=telemetry)

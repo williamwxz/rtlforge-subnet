@@ -77,7 +77,7 @@ def test_structural_hash_catches_renamed_plagiarism(family: ChallengeFamily) -> 
     assert res_orig.structural_hash == res_copy.structural_hash
 
 
-def test_incentive_scoring_penalizes_duplicates_and_rewards_ppa() -> None:
+def test_matching_hashes_share_credit_above_reference() -> None:
     ch = generate_challenge(seed="0xscore_epoch", epoch=0, family="fir_filter")
     opt_ver = verify_rtl(ch, OptimizedSolver().solve(ch.public_spec))
     base_ver = verify_rtl(ch, BaselineSolver().solve(ch.public_spec))
@@ -97,18 +97,10 @@ def test_incentive_scoring_penalizes_duplicates_and_rewards_ppa() -> None:
     records = score_epoch_submissions(submissions, baseline_ppa_cost=base_ver.ppa_cost, config=ScoringConfig())
     by_uid = {r.uid: r for r in records}
 
-    assert by_uid[0].raw_score > by_uid[1].raw_score > 0.0
-    assert by_uid[0].normalized_weight > by_uid[1].normalized_weight
-    assert by_uid[2].is_duplicate is True
-    assert by_uid[2].duplicate_of_hotkey == "hk_opt"
-    assert by_uid[2].raw_score == 0.0 and by_uid[2].normalized_weight == 0.0
-    assert by_uid[3].raw_score == 0.0 and by_uid[3].normalized_weight == 0.0
-    assert pytest.approx(sum(r.normalized_weight for r in records), abs=1e-5) == 1.0
-
+    assert by_uid[0].raw_score == by_uid[2].raw_score > 0
+    assert by_uid[0].is_duplicate and by_uid[2].is_duplicate
+    assert by_uid[0].normalized_weight == by_uid[2].normalized_weight == 0.5
+    assert by_uid[1].normalized_weight == by_uid[3].normalized_weight == 0.0
     tracker = MovingAverageWeightTracker(alpha=0.4)
     tracker.update(records)
-    uids, weights = tracker.to_subtensor_payload()
-    assert uids == [0, 1, 2, 3]
-    assert pytest.approx(sum(weights), abs=1e-6) == 1.0
-    assert weights[0] > weights[1] > 0.0
-    assert weights[2] == 0.0 and weights[3] == 0.0
+    assert tracker.to_subtensor_payload() == ([0, 2], [0.5, 0.5])

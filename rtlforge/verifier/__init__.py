@@ -1,4 +1,4 @@
-"""Deterministic sandboxed EDA verification pipeline for RTLForge."""
+"""Sampled EDA verification pipeline for RTLForge."""
 
 from rtlforge.verifier.eda import compute_ppa_cost, run_iverilog_sim, run_yosys_synth
 from rtlforge.verifier.fingerprint import compute_structural_hash

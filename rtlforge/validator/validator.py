@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import socket
 import threading
 import time
@@ -20,6 +21,7 @@ from rich.table import Table
 
 from rtlforge.auth import make_dev_keypair, resolve_hotkey_ss58, sign_btauth_request
 from rtlforge.challenges import ALL_FAMILIES, generate_challenge
+from rtlforge.challenges.private import validation_challenge
 from rtlforge.incentive import (
     MovingAverageWeightTracker,
     RawSubmission,
@@ -45,6 +47,7 @@ from rtlforge.protocol import (
 from rtlforge.verifier import verify_rtl
 
 console = Console()
+POLICY = "sampled-top3-v1"
 
 
 @dataclass(frozen=True)
@@ -111,9 +114,18 @@ class RTLForgeValidator:
         client: httpx.Client | None = None,
     ) -> EpochTelemetry:
         """Execute a complete validator epoch: generate -> sign/query -> verify -> score -> EMA."""
-        challenge = generate_challenge(seed=seed, epoch=epoch, family=family)
+        # Never leave a prior proposal ready to submit after an aborted epoch.
+        old_weights = self.weight_tracker.weights
+        self.weight_tracker.update([])
+        challenge = validation_challenge(generate_challenge(seed=seed, epoch=epoch, family=family))
         baseline_ver = verify_rtl(challenge, challenge.baseline_rtl)
-        if not baseline_ver.passed or baseline_ver.ppa_cost is None:
+        if (
+            not baseline_ver.passed
+            or baseline_ver.stage_failed
+            or not baseline_ver.structural_hash
+            or baseline_ver.ppa_cost is None
+            or not 0 < baseline_ver.ppa_cost < math.inf
+        ):
             raise RuntimeError(
                 f"Reference baseline failed verification for {challenge.public_spec.challenge_id}: "
                 f"{baseline_ver.stage_failed} - {baseline_ver.error_message}"
@@ -127,6 +139,11 @@ class RTLForgeValidator:
                 solve_resp, submitted_at_ns, req_err = self.query_miner(
                     http_client, target, challenge.public_spec
                 )
+                if solve_resp and (
+                    solve_resp.challenge_id != challenge.public_spec.challenge_id
+                    or solve_resp.miner_hotkey != target.hotkey
+                ):
+                    req_err = "Challenge or miner mismatch"
                 if req_err is not None or solve_resp is None:
                     raw_submissions.append(
                         RawSubmission(
@@ -163,9 +180,9 @@ class RTLForgeValidator:
             baseline_ppa_cost=baseline_ver.ppa_cost,
             config=self.scoring_config,
         )
-        self.weight_tracker.update(scored)
-
-        return EpochTelemetry(
+        telemetry = EpochTelemetry(
+            validation_policy=POLICY,
+            sampled_vectors=challenge.num_test_vectors,
             epoch=epoch,
             seed=seed,
             challenge_id=challenge.public_spec.challenge_id,
@@ -179,6 +196,9 @@ class RTLForgeValidator:
             baseline_rtl=challenge.baseline_rtl,
             submissions=scored,
         )
+        self.weight_tracker.weights = old_weights
+        self.weight_tracker.update(scored)
+        return telemetry
 
 
 class _BackgroundMinerServer:
@@ -208,9 +228,7 @@ class _BackgroundMinerServer:
             solver=solver,
             allowed_validator_hotkeys=allowed_validator_hotkeys,
         )
-        self._config = uvicorn.Config(
-            self.app, host="127.0.0.1", port=self.port, log_level="error"
-        )
+        self._config = uvicorn.Config(self.app, host="127.0.0.1", port=self.port, log_level="error")
         self._server = uvicorn.Server(self._config)
         self._thread = threading.Thread(target=self._server.run, daemon=True)
 
@@ -259,7 +277,7 @@ def run_local_multi_epoch(
     adv_solver = AdversarialSolver(mode="cycle", copy_source=opt_solver)
 
     # Query order: Evolutionary (uid 0), Optimized (uid 1), Baseline (uid 2), Adversarial (uid 3).
-    # Adversarial plagiarism copies arrive strictly after Optimized and get flagged as duplicates.
+    # Receipt order has no effect on sharing a hash.
     servers = [
         _BackgroundMinerServer(
             uid=0,
@@ -311,8 +329,10 @@ def run_local_multi_epoch(
         "miners": [
             {"uid": t.uid, "hotkey": t.hotkey, "solver": t.label, "url": t.url} for t in targets
         ],
-        "final_ema_weights": {str(u): round(w, 6) for u, w in zip(uids, final_weights)},
-        "set_weights_payload": {"uids": uids, "weights": [round(w, 6) for w in final_weights]},
+        "final_ema_weights": {
+            str(u): round(w, 6) for u, w in validator.weight_tracker.normalized_weights().items()
+        },
+        "set_weights_payload": {"uids": uids, "weights": final_weights},
         "epochs": [e.model_dump() for e in epochs_data],
     }
 
@@ -390,7 +410,27 @@ def run_subtensor_epoch(
     tx_success: bool | None = None
     tx_block_hash: str | None = None
     tx_extrinsic_id: str | None = None
-    if not dry_run and uids and any(w > 0.0 for w in weights):
+    # Check again at the transaction boundary, independently of tracker state.
+    eligible = {
+        r.uid: r.normalized_weight
+        for r in ep_tel.submissions
+        if r.verification.passed
+        and r.verification.structural_hash
+        and r.verification.ppa_cost is not None
+        and 0 < r.verification.ppa_cost < ep_tel.baseline_ppa_cost < math.inf
+        and r.raw_score > 0
+        and r.normalized_weight > 0
+    }
+    if (
+        not uids
+        or len(uids) != len(weights)
+        or sorted(eligible) != uids
+        or not math.isclose(sum(weights), 1.0)
+        or not all(w > 0 and math.isclose(w, eligible[u]) for u, w in zip(uids, weights))
+    ):
+        uids, weights = [], []
+        tx_result = "skipped (no eligible weights)"
+    elif not dry_run:
         with bt.Subtensor(network) as sub:
             res = sub.execute(
                 bt.SetWeights(netuid=netuid, uids=uids, weights=weights),
@@ -419,7 +459,7 @@ def run_subtensor_epoch(
         "set_weights_block_hash": tx_block_hash,
         "set_weights_extrinsic_id": tx_extrinsic_id,
         "set_weights_result": tx_result,
-        "set_weights_payload": {"uids": uids, "weights": [round(w, 6) for w in weights]},
+        "set_weights_payload": {"uids": uids, "weights": weights},
         "epoch": ep_tel.model_dump(),
     }
     telemetry_out.parent.mkdir(parents=True, exist_ok=True)
@@ -455,7 +495,7 @@ def print_summary_table(summary: dict[str, Any]) -> None:
                 str(ver["gate_count"] if ver["gate_count"] is not None else "-"),
                 str(ver["logic_depth"] if ver["logic_depth"] is not None else "-"),
                 f"{ver['ppa_cost']:.1f}" if ver["ppa_cost"] is not None else "-",
-                "DUP(0)" if sub["is_duplicate"] else "no",
+                "shared" if sub["is_duplicate"] else "no",
                 f"{sub['normalized_weight']:.4f}",
                 f"{sub['ema_weight']:.4f}",
             )
@@ -473,12 +513,16 @@ def run(
     netuid: int = typer.Option(1, help="Target subnet netuid for subtensor mode."),
     epochs: int = typer.Option(4, help="Number of epochs to execute in local mode."),
     wallet_name: str = typer.Option("validator", help="Bittensor wallet name for subtensor mode."),
-    wallet_hotkey: str = typer.Option("default", help="Bittensor wallet hotkey for subtensor mode."),
+    wallet_hotkey: str = typer.Option(
+        "default", help="Bittensor wallet hotkey for subtensor mode."
+    ),
     wallet_path: str | None = typer.Option(None, help="Optional Bittensor wallet directory."),
-    dry_run: bool = typer.Option(True, help="Skip on-chain SetWeights submission in subtensor mode."),
-    telemetry_out: Annotated[
-        Path, typer.Option(help="Output JSON telemetry file.")
-    ] = Path("artifacts/demo_telemetry.json"),
+    dry_run: bool = typer.Option(
+        True, help="Skip on-chain SetWeights submission in subtensor mode."
+    ),
+    telemetry_out: Annotated[Path, typer.Option(help="Output JSON telemetry file.")] = Path(
+        "artifacts/demo_telemetry.json"
+    ),
 ) -> None:
     """Execute RTLForge validation in local or subtensor mode."""
     if mode == "local":

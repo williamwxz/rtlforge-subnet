@@ -1,5 +1,7 @@
 # RTLForge v2 viewing guide
 
+**Private, unchanged historical recording.** V2 shows the previous dashboard, public test inputs, clipped weights and zero for later copies. The [local validator](VALIDATOR_HARDENING.md) now samples privately, requires a strict improvement and shares matching credit. [Subsequent layout experiments](SHIFT_ADD_RESULTS.md) compare three designs. No new deployment or video release is implied.
+
 The 2:29 recording uses local Kokoro synthetic narration and burned-in captions. Scripted browser actions operated the real dashboard with larger text and a cursor highlight. The dated testnet graphics summarize read-only results. The earlier video builder generates v1 only.
 
 | Time | What to watch |

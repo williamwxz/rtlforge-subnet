@@ -139,6 +139,7 @@ def generate_fir_challenge(seed: str, epoch: int) -> ChallengeInstance:
         "    initial begin",
         "        errors = 0;",
     ]
+    public_inputs = []
     for idx, sample_vec in enumerate(vectors):
         packed = 0
         mask = (1 << data_width) - 1
@@ -146,6 +147,7 @@ def generate_fir_challenge(seed: str, epoch: int) -> ChallengeInstance:
             packed |= (val & mask) << (i * data_width)
         expected = _fir_reference(sample_vec, coeffs)
         tb_lines.append(f"        x_vec = {verilog_hex(packed, taps * data_width)};")
+        public_inputs.append((packed,))
         tb_lines.append("        #1;")
         tb_lines.append(
             f"        if (y_out !== {verilog_hex(expected, out_width)}) begin "
@@ -168,4 +170,5 @@ def generate_fir_challenge(seed: str, epoch: int) -> ChallengeInstance:
         hidden_testbench="\n".join(tb_lines) + "\n",
         baseline_rtl=baseline_rtl,
         num_test_vectors=len(vectors),
+        public_inputs=tuple(public_inputs),
     )

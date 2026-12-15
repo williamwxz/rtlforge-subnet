@@ -1,0 +1,8 @@
+read_verilog baseline.v
+rename pid_datapath_e0 gold
+read_verilog evolutionary.v
+rename pid_datapath_e0 gate
+proc
+miter -equiv -flatten gold gate compare
+prep -top compare
+sat -timeout 90 -verify -prove trigger 0 -show-inputs

@@ -1,0 +1,53 @@
+{
+  "yosys": "Yosys 0.71+post (git sha1 5628c13240f670b97aaaca3d47940c4afb8ff572, Release, AppleClang clang++ 21.0.0.21000401)",
+  "challenge_id": "pid_datapath_e0_043b024300",
+  "input_bits": 48,
+  "output_bits": 16,
+  "checked_route_inputs": [
+    "baseline-3.0",
+    "baseline-1.7",
+    "evolutionary-3.0",
+    "evolutionary-1.7"
+  ],
+  "baseline": {
+    "sha256": "22bf888842b12388465930282ccf2ca69109c68af631dde46801412fb33df6ac",
+    "width": 32,
+    "coefficients": [
+      632,
+      -154,
+      144,
+      0
+    ],
+    "suffix": "proved",
+    "cut_inputs": [
+      "raw_sum"
+    ]
+  },
+  "evolutionary": {
+    "sha256": "4fee2bea8ec9bec76a57d5a17f641245d338a2e3b90ea5aa9f31dc8b19cb6cbf",
+    "width": 27,
+    "coefficients": [
+      632,
+      -154,
+      144,
+      0
+    ],
+    "suffix": "proved",
+    "cut_inputs": [
+      "pid_ev_s4_0",
+      "pid_ev_c4_0"
+    ]
+  },
+  "proof_seconds": 0.1287,
+  "controls": {
+    "baseline 32'sd478 -> 32'sd479": "coefficients",
+    "baseline >>> 6 -> >> 6": "suffix counterexample",
+    "evolutionary 11{err[15]} -> 11{err[14]}": "unsupported word or sign extension",
+    "evolutionary 27'd4 -> 27'd3": "coefficients",
+    "evolutionary << 1); -> << 2);": "carry shift",
+    "evolutionary pid_ev_sk_p0 ^ pid_ev_sk_c -> pid_ev_sk_p0 | pid_ev_sk_c": "suffix counterexample",
+    "evolutionary 16'sd27487 -> 16'sd27486": "suffix counterexample",
+    "evolutionary scaled[15:0] -> scaled[15:0] ^ 16'h0001": "suffix counterexample"
+  },
+  "total_seconds": 0.5361
+}

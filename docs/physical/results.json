@@ -1,0 +1,126 @@
+{
+  "seed": "block_8662294_netuid_723",
+  "challenge_id": "pid_datapath_e0_043b024300",
+  "parameters": {
+    "data_width": 16,
+    "gain_width": 10,
+    "frac_bits": 6,
+    "kp": 478,
+    "ki": 144,
+    "kd": 154,
+    "out_min": -23354,
+    "out_max": 27487
+  },
+  "search": [
+    {
+      "strategy": "pid_folded_sklansky",
+      "ppa_cost": 7719.0,
+      "gate_count": 996,
+      "logic_depth": 45
+    },
+    {
+      "strategy": "pid_folded_kogge",
+      "ppa_cost": 7790.0,
+      "gate_count": 1025,
+      "logic_depth": 44
+    },
+    {
+      "strategy": "pid_unfolded_sklansky",
+      "ppa_cost": 10514.8,
+      "gate_count": 1084,
+      "logic_depth": 58
+    }
+  ],
+  "vectors": 80,
+  "baseline": {
+    "sha256": "22bf888842b12388465930282ccf2ca69109c68af631dde46801412fb33df6ac",
+    "gates": 1259,
+    "depth": 65,
+    "proxy": 13534.25
+  },
+  "evolutionary": {
+    "sha256": "4fee2bea8ec9bec76a57d5a17f641245d338a2e3b90ea5aa9f31dc8b19cb6cbf",
+    "gates": 996,
+    "depth": 45,
+    "proxy": 7719.0
+  },
+  "image": "openroad/orfs@sha256:393319309fac5a08e8ebc69fa7d03fe21bbfa1fd4253e70cfbaa732c1ff82d7c",
+  "runs": [
+    {
+      "design": "baseline",
+      "period_ns": 3.0,
+      "runtime_s": 60,
+      "area_um2": 2292.39,
+      "setup_ns": 0.851347,
+      "hold_ns": 0.132746,
+      "setup_tns_ns": 0,
+      "critical_period_ns": 2.148653,
+      "data_arrival_ns": 2.198492,
+      "unconstrained_endpoints": 0,
+      "drc": 0,
+      "unannotated_unused_outputs": 78,
+      "total_mW": 1.012648,
+      "estimated_pJ_per_result": 3.037944,
+      "pins_sha256": "bacbbfd67853d1794a51ba7c80c94b5e68b47738632e21e0611a4a2a8cb19f64",
+      "sdc_sha256": "772ad1429c1149b58d62524956c5e96d265b9f824c759582fc51fc772a61c868",
+      "spef_sha256": "78e82a3e20857fa06ac37b575dd6008cc1bf9f971141584ba455e37520c4139e"
+    },
+    {
+      "design": "evolutionary",
+      "period_ns": 3.0,
+      "runtime_s": 59,
+      "area_um2": 1585.89,
+      "setup_ns": 1.65562,
+      "hold_ns": 0.130536,
+      "setup_tns_ns": 0,
+      "critical_period_ns": 1.34438,
+      "data_arrival_ns": 1.393706,
+      "unconstrained_endpoints": 0,
+      "drc": 0,
+      "unannotated_unused_outputs": 52,
+      "total_mW": 0.7173945,
+      "estimated_pJ_per_result": 2.152183,
+      "pins_sha256": "bacbbfd67853d1794a51ba7c80c94b5e68b47738632e21e0611a4a2a8cb19f64",
+      "sdc_sha256": "772ad1429c1149b58d62524956c5e96d265b9f824c759582fc51fc772a61c868",
+      "spef_sha256": "3cd472cebc7707becb984a1aa1b7d7583a801aa349a427c78c84f15b6a26a158"
+    },
+    {
+      "design": "baseline",
+      "period_ns": 1.7,
+      "runtime_s": 76,
+      "area_um2": 2672.24,
+      "setup_ns": -0.126193,
+      "hold_ns": 0.131428,
+      "setup_tns_ns": -1.5693,
+      "critical_period_ns": 1.826193,
+      "data_arrival_ns": 1.876038,
+      "unconstrained_endpoints": 0,
+      "drc": 0,
+      "unannotated_unused_outputs": 80,
+      "total_mW": 2.063265,
+      "estimated_pJ_per_result": null,
+      "pins_sha256": "bacbbfd67853d1794a51ba7c80c94b5e68b47738632e21e0611a4a2a8cb19f64",
+      "sdc_sha256": "46a5731228df381f9ebea328d18ec73f09d32a9b4dc5bab1f8f017af3287a759",
+      "spef_sha256": "dc3a88359b3efce4c8b3d9f1142fa7be7365d710b7553560b54bcde735761ed8"
+    },
+    {
+      "design": "evolutionary",
+      "period_ns": 1.7,
+      "runtime_s": 56,
+      "area_um2": 1588.55,
+      "setup_ns": 0.359847,
+      "hold_ns": 0.129799,
+      "setup_tns_ns": 0,
+      "critical_period_ns": 1.340153,
+      "data_arrival_ns": 1.391611,
+      "unconstrained_endpoints": 0,
+      "drc": 0,
+      "unannotated_unused_outputs": 53,
+      "total_mW": 1.260098,
+      "estimated_pJ_per_result": 2.142167,
+      "pins_sha256": "bacbbfd67853d1794a51ba7c80c94b5e68b47738632e21e0611a4a2a8cb19f64",
+      "sdc_sha256": "46a5731228df381f9ebea328d18ec73f09d32a9b4dc5bab1f8f017af3287a759",
+      "spef_sha256": "0e2c50e208ded5ea9971945d6cc0c11e1f9e1a66cd91efa4bb9a266857cc3917"
+    }
+  ]
+}

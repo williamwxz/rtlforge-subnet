@@ -2,13 +2,15 @@
 
 A robotics hardware engineer can write the same control loop several ways. Multiplying by a constant is easy to read. Combining shifts and additions may use fewer gates. Running every candidate through physical layout takes time, and a rewrite that saves gates can still create a longer chain of logic.
 
-**RTLForge helps the engineer shortlist designs.** A validator generates a challenge. Miners return Verilog, the language used to describe the circuit. The validator checks outputs on test inputs, compares the resulting logic and gives later structural duplicates zero credit. The engineer can inspect the source, gate counts and rejected submissions.
+**RTLForge helps the engineer shortlist designs.** A validator generates a challenge. Miners return Verilog, the language used to describe the circuit. The validator checks outputs on test inputs, compares the resulting logic and shares credit among matching designs. The engineer can inspect the source, gate counts and rejected submissions.
 
 ## What competition adds
 
-A team using one solver sees only the designs that solver explores. A common challenge lets different authors compete with algebraic rewrites, search or other methods without sharing the solver itself. Bittensor provides miner identities and a public record of validator weights. The [scoring rule](MECHANISM_SPEC.md) gives better designs a larger share while capping extreme scores.
+A team using one solver sees only the designs that solver explores. A common challenge lets different authors compete with algebraic rewrites, search or other methods without sharing the solver itself. Bittensor provides miner identities and a public record of validator weights. The [scoring rule](MECHANISM_SPEC.md) rewards the three cheapest distinct improvements on sampled tests.
 
-On [one testnet challenge](TESTNET_PROOF.md), the reference circuit used 1,259 generic gates and 65 logic levels. Search produced 996 gates and 45 levels. Multiplying gates by a depth penalty reduced the proxy cost by 43%, earning 80.28% of the normalized vote. The test used one operator and two localhost miners. It demonstrated neither an independent market nor a testnet payout.
+Under the earlier verifier and weights on [one testnet challenge](TESTNET_PROOF.md), the reference circuit used 1,259 generic gates and 65 logic levels. Search produced 996 gates and 45 levels. Multiplying gates by a depth penalty reduced the proxy cost by 43%, earning 80.28% of the normalized vote. The test used one operator and two localhost miners. It demonstrated neither an independent market nor a testnet payout.
+
+On [one PID challenge with two placement and routing seeds](SHIFT_ADD_RESULTS.md), Fable’s direct shift-add design met both 3.0 and 1.7 ns targets with the lowest cell area and estimated power among three designs. The template sweep had 27–37 ps more setup margin at 3.0 ns. Direct had 7–9 ps more at 1.7 ns, where the baseline missed setup. The all-input proof covers combinational RTL only. Routed netlists remain unproved. These are predictive, single-corner estimates. A centralized team could also try the same designs.
 
 ## First customer experiment
 
@@ -18,4 +20,4 @@ On [one testnet challenge](TESTNET_PROOF.md), the reference circuit used 1,259 g
 
 ## Before scaling
 
-The current prototype generates four families of tasks. It does not accept arbitrary confidential customer designs. Simulation can miss errors and generic gates do not measure physical performance. First test whether proxy rankings survive layout. Then isolate untrusted execution, benchmark concurrent verification, recruit independent operators and check whether validators agree on scores and duplicate handling. Mainnet depends on repeat demand and sustainable participation.
+The current prototype generates four families of tasks. It does not accept arbitrary confidential customer designs. Simulation can miss errors and generic gates do not measure physical performance. Test whether rankings hold on other designs and process corners. Then isolate untrusted execution, benchmark concurrent verification, recruit independent operators and check whether validators agree on scores and duplicate handling. Mainnet depends on repeat demand and sustainable participation.

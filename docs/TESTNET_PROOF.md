@@ -1,5 +1,7 @@
 # RTLForge — Bittensor Testnet Deployment Proof (`NetUID 723`)
 
+**Historical vote, 14 December 2026.** The one finalized vote below used the old verifier with 80 publicly reproducible inputs, first-received duplicate priority and clipped proportional weights. A matching baseline could earn credit. It predates [fresh validator-only samples and strict improvement](VALIDATOR_HARDENING.md). Neither the new policy nor Fable’s design has been tested on chain here. The vote establishes no miner payout.
+
 - **Network:** Bittensor Testnet (`wss://test.finney.opentensor.ai:443`)
 - **Recorded Testnet NetUID:** **`723`** (`RTLForge`)
 - **Deployment status:** `started` (`pool emission: on`, `neurons: 3/256`, `burn: τ0.000500000`)

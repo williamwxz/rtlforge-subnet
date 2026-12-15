@@ -1,0 +1,34 @@
+{
+  "data": {
+    "run": "49435782913-1-b3b3e2a42d6e5fa1f14e42e42cbcf0b056317663",
+    "issuer": "5GEbzkiMBELxLZ8DBEUr2zgQv6UcvZyQij9FigpAvUngmR8o",
+    "spec": {
+      "challenge_id": "pid_datapath_e0_043b024300",
+      "epoch": 0,
+      "family": "pid_datapath",
+      "seed": "block_8662294_netuid_723",
+      "module_name": "pid_datapath_e0",
+      "port_declaration": "module pid_datapath_e0 (\n    input  wire signed [15:0] err,\n    input  wire signed [15:0] err_prev,\n    input  wire signed [15:0] err_integ,\n    output wire signed [15:0] ctrl_out\n);",
+      "specification": "Implement a purely combinational 16-bit fixed-point (Q4.6) robotics motor-control PID datapath.\n- Compute exact signed sum: raw = (478 * err) + (144 * err_integ) + (154 * (err - err_prev)).\n- Arithmetic right shift: scaled = raw >>> 6.\n- Saturate `scaled` to signed range [-23354, 27487] to produce 16-bit `ctrl_out`.\n- Must be synthesizable Verilog-2001 with no delays, latches, or system tasks.",
+      "parameters": {
+        "data_width": 16,
+        "gain_width": 10,
+        "frac_bits": 6,
+        "kp": 478,
+        "ki": 144,
+        "kd": 154,
+        "out_min": -23354,
+        "out_max": 27487
+      }
+    },
+    "limit_ms": 10000,
+    "origin": {
+      "hostname": "runnervmdxvd2",
+      "python": "3.12.12",
+      "cpus": 4,
+      "image": "20261129.29.1",
+      "utc_ns": 1797297164184154358
+    }
+  },
+  "signature": "9ef7c89b4b621599dc8e0d46c40af024e12c9f1e10deb3ea1f40ed4ff005f2289acd4c2f2a49d30d62a3036ae43d1bee467846fe1ac05fccd3b25d4ef98da985"
+}

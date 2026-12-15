@@ -1,0 +1,158 @@
+"detailedroute__route__drc_errors__iter:0": 70,
+"detailedroute__route__drc_errors__iter:1": 24,
+"detailedroute__route__drc_errors__iter:2": 22,
+"detailedroute__route__drc_errors__iter:3": 0,
+"detailedroute__route__drc_errors": 0,
+"finish__timing__setup__tns": 0,
+"finish__timing__hold__tns": 0,
+"finish__timing__setup__ws": 1.65562,
+"finish__timing__hold__ws": 0.130536,
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__power__total": 0.000717394,
+"finish__design__instance__area__stdcell": 1585.89,
+
+OPENROAD: /OpenROAD-flow-scripts/tools/OpenROAD
+OpenROAD 26Q4-3723-ge545fa7c8a
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+Found 52 unannotated drivers.
+ _1101_/S
+ _1102_/S
+ _1103_/S
+ _1104_/S
+ _1131_/CO
+ _1132_/S
+ _1161_/S
+ _1162_/S
+ _1163_/S
+ _1164_/S
+ _1165_/CO
+ _1166_/CO
+ _1167_/S
+ clkload0/ZN
+ clkload1/ZN
+ clkload2/ZN
+ clkload3/ZN
+ clkload4/ZN
+ clkload5/ZN
+ e\[2\]$_DFF_P_/Q
+ e\[3\]$_DFF_P_/Q
+ e\[4\]$_DFF_P_/Q
+ e\[5\]$_DFF_P_/Q
+ i\[0\]$_DFF_P_/Q
+ i\[10\]$_DFF_P_/Q
+ i\[11\]$_DFF_P_/Q
+ i\[12\]$_DFF_P_/Q
+ i\[13\]$_DFF_P_/Q
+ i\[14\]$_DFF_P_/Q
+ i\[3\]$_DFF_P_/Q
+ i\[4\]$_DFF_P_/Q
+ i\[5\]$_DFF_P_/Q
+ i\[6\]$_DFF_P_/Q
+ i\[7\]$_DFF_P_/Q
+ i\[8\]$_DFF_P_/Q
+ i\[9\]$_DFF_P_/Q
+ y\[0\]$_SDFF_PN1_/QN
+ y\[10\]$_SDFF_PN0_/QN
+ y\[11\]$_SDFF_PN1_/QN
+ y\[12\]$_SDFF_PP0_/QN
+ y\[13\]$_SDFF_PP1_/QN
+ y\[14\]$_SDFF_PN1_/QN
+ y\[15\]$_SDFF_PN0_/QN
+ y\[1\]$_SDFF_PP1_/QN
+ y\[2\]$_SDFF_PP1_/QN
+ y\[3\]$_SDFF_PN1_/QN
+ y\[4\]$_SDFF_PN1_/QN
+ y\[5\]$_SDFF_PP0_/QN
+ y\[6\]$_SDFF_PP1_/QN
+ y\[7\]$_SDFF_PN0_/QN
+ y\[8\]$_SDFF_PN1_/QN
+ y\[9\]$_SDFF_PN1_/QN
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: p[15]$_DFF_P_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: y[5]$_SDFF_PP0_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.087789    0.087789   clock network delay (propagated)
+   0.000000    0.087789 ^ p[15]$_DFF_P_/CK (DFF_X1)
+   0.190439    0.278228 ^ p[15]$_DFF_P_/Q (DFF_X1)
+   0.046487    0.324715 v _0538_/ZN (XNOR2_X1)
+   0.054824    0.379539 v _0543_/ZN (XNOR2_X1)
+   0.118209    0.497748 ^ _1088_/S (FA_X1)
+   0.094479    0.592226 v _1024_/S (FA_X1)
+   0.126621    0.718848 ^ _1046_/S (FA_X1)
+   0.057905    0.776752 ^ _1113_/S (HA_X1)
+   0.130145    0.906897 ^ _1139_/S (HA_X1)
+   0.050152    0.957049 ^ _0658_/ZN (AND2_X1)
+   0.067720    1.024769 ^ _0659_/ZN (AND4_X1)
+   0.027017    1.051785 ^ _0660_/ZN (OR2_X1)
+   0.040141    1.091926 ^ _0661_/ZN (AND2_X1)
+   0.028574    1.120501 v _0662_/ZN (NAND4_X1)
+   0.043439    1.163940 v _0667_/ZN (AND3_X1)
+   0.098135    1.262075 ^ _0668_/ZN (XNOR2_X2)
+   0.037125    1.299200 v _0669_/ZN (INV_X2)
+   0.064347    1.363547 v _0951_/ZN (OR3_X4)
+   0.030129    1.393676 ^ _0975_/ZN (AOI211_X2)
+   0.000030    1.393706 ^ y[5]$_SDFF_PP0_/D (DFF_X1)
+               1.393706   data arrival time
+
+   3.000000    3.000000   clock clk (rise edge)
+   0.084678    3.084678   clock network delay (propagated)
+   0.000000    3.084678   clock reconvergence pessimism
+               3.084678 ^ y[5]$_SDFF_PP0_/CK (DFF_X1)
+  -0.035352    3.049325   library setup time
+               3.049325   data required time
+-----------------------------------------------------------------
+               3.049325   data required time
+              -1.393706   data arrival time
+-----------------------------------------------------------------
+               1.655620   slack (MET)
+
+
+Startpoint: c[11] (input port clocked by clk)
+Endpoint: i[11]$_DFF_P_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (propagated)
+   0.200000    0.200000 ^ input external delay
+   0.000000    0.200000 ^ c[11] (in)
+   0.029558    0.229558 ^ input35/Z (BUF_X1)
+   0.000022    0.229581 ^ i[11]$_DFF_P_/D (DFF_X1)
+               0.229581   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.089037    0.089037   clock network delay (propagated)
+   0.000000    0.089037   clock reconvergence pessimism
+               0.089037 ^ i[11]$_DFF_P_/CK (DFF_X1)
+   0.010008    0.099045   library hold time
+               0.099045   data required time
+-----------------------------------------------------------------
+               0.099045   data required time
+              -0.229581   data arrival time
+-----------------------------------------------------------------
+               0.130536   slack (MET)
+
+
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power (Watts)
+------------------------------------------------------------------------
+Sequential           1.139498e-04 1.656934e-05 5.056909e-06 1.355760e-04  18.9%
+Combinational        2.330126e-04 2.268593e-04 2.714308e-05 4.870150e-04  67.9%
+Clock                3.887344e-05 5.546856e-05 4.616155e-07 9.480361e-05  13.2%
+Macro                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                3.858357e-04 2.988972e-04 3.266157e-05 7.173945e-04 100.0%
+                            53.8%        41.7%         4.6%

@@ -46,7 +46,7 @@ def test_dashboard_routes_and_live_yosys_epoch(tmp_path: Path) -> None:
         assert len(ep["submissions"]) == 4
 
         by_uid = {s["uid"]: s for s in ep["submissions"]}
-        # UID 0 (Evolutionary) & UID 1 (Optimized) pass and beat UID 2 (Baseline); UID 3 (Adversarial) == 0.0
+        # UID 0 (Evolutionary) & UID 1 (Optimized) pass and beat UID 2 (Baseline); UID 3 shares the optimized hash
         assert by_uid[0]["verification"]["passed"] is True
         assert by_uid[1]["verification"]["passed"] is True
         assert by_uid[2]["verification"]["passed"] is True
@@ -54,8 +54,10 @@ def test_dashboard_routes_and_live_yosys_epoch(tmp_path: Path) -> None:
         assert by_uid[0]["verification"]["ppa_cost"] < by_uid[1]["verification"]["ppa_cost"]
         assert by_uid[0]["verification"]["cell_counts"]
         assert by_uid[0]["rtl_code"] and "endmodule" in by_uid[0]["rtl_code"]
-        assert by_uid[3]["raw_score"] == 0.0
-        assert payload["final_ema_weights"]["3"] == 0.0
+        assert by_uid[3]["raw_score"] == by_uid[1]["raw_score"] > 0
+        assert payload["final_ema_weights"]["2"] == 0.0
+        assert ep["sampled_vectors"] >= 4096
+        assert "private_vectors" not in telemetry_file.read_text()
 
         # 5. Telemetry persists and is served cleanly on subsequent GET /api/telemetry
         assert telemetry_file.exists()

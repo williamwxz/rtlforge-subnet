@@ -40,8 +40,6 @@ def compute_structural_hash(
     """Compute a canonical SHA-256 structural hash of a Yosys synthesized gate netlist."""
     modules = netlist_json.get("modules", {})
     mod = modules.get(top_module) or modules.get(f"\\{top_module}")
-    if mod is None and len(modules) == 1:
-        mod = next(iter(modules.values()))
     if mod is None:
         raise ValueError(f"Top module {top_module!r} not found in Yosys netlist JSON")
 

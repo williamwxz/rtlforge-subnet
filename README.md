@@ -5,20 +5,26 @@
 
 **Which circuit should a robotics team take into physical layout?** Several Verilog implementations can calculate the same motor command. RTLForge lets competing programs propose designs and checks them against a common reference. Engineers can compare the code, see why a design failed and shortlist candidates for more expensive physical tests.
 
-## One controller, two designs
+## Local comparison on one motor controller
 
-In a recorded Bittensor testnet round, both designs passed the simulation vectors. Icarus Verilog tested the outputs. Yosys and ABC translated each design to generic logic gates. The proxy cost is **gate count × (1 + 0.15 × logic depth)**. Fewer gates and a shorter chain of logic gates lower this cost.
+Fable’s direct shift-add design earned **83.17% of the proposed weight** in a [signed localhost experiment](docs/VALIDATOR_HARDENING.md). One operator ran five miners on the same public PID task. The validator tested their answers against 4,316 inputs including 4,096 fresh private samples. It rejected the constant-zero answer and gave no credit for matching the reference.
 
-| Testnet miner | Generic gates | Depth | Proxy cost | Normalized vote |
+| Passing design | Generic gates | Depth | Proxy cost | Local weight |
 | --- | ---: | ---: | ---: | ---: |
-| UID 1 · baseline | 1,259 | 65 | 13,534.25 | 19.72% |
-| UID 2 · evolutionary search | 996 | 45 | 7,719.00 | 80.28% |
+| Direct shift-add | 788 | 51 | 6,816.20 | 83.17% |
+| Template sweep | 996 | 45 | 7,719.00 | 14.49% |
+| Optimized | 951 | 54 | 8,654.10 | 2.34% |
+| Baseline | 1,259 | 65 | 13,534.25 | 0% |
 
-Search cut proxy cost by **43.0% on this one controller**. Simulation covers sampled inputs. Physical power, timing and silicon area remain unmeasured. The next experiment is to place and route both designs under identical constraints and see whether the ranking holds.
+The proxy is **gate count × (1 + 0.15 × logic depth)**. Icarus tests the source. Yosys and ABC map each passing design to one flat graph. The validator checks the graph’s interface and connectivity, then runs the same inputs through its gates. Both the source and the measured graph must match the expected outputs. No vote was sent.
+
+On [one PID challenge with two placement and routing seeds](docs/SHIFT_ADD_RESULTS.md), Fable’s direct shift-add design met both 3.0 and 1.7 ns targets with the lowest cell area and estimated power among three designs. The template sweep had 27–37 ps more setup margin at 3.0 ns. Direct had 7–9 ps more at 1.7 ns, where the baseline missed setup. The all-input proof covers combinational RTL only. Routed netlists remain unproved. These are predictive, single-corner estimates. A centralized team could also try the same designs.
+
+The [competition experiment](docs/COMPETITION_RESULTS.md) reproduced four wins and one loss for Direct against the folded template. [Separate hosted runners](docs/DISTRIBUTED_RESULTS.md) measured overhead with identical strategies. The [local validator comparison](docs/VALIDATOR_HARDENING.md) ranked Direct first.
 
 ## Run the prototype locally
 
-Install Python 3.12, Yosys and Icarus Verilog. Use `brew install yosys icarus-verilog` on macOS or `sudo apt-get install yosys iverilog` on Ubuntu. From the repository root run the following commands. No wallet, chain transaction or GPU is needed.
+For comparable scores validators must share the [pinned environment](docs/VALIDATOR_HARDENING.md). For a functional demo install Python 3.12, Yosys and Icarus Verilog. Use `brew install yosys icarus-verilog` on macOS or `sudo apt-get install yosys iverilog` on Ubuntu. From the repository root run the following commands. No wallet, chain transaction or GPU is needed.
 
 ```bash
 python3.12 -m venv .venv
@@ -31,11 +37,11 @@ python3.12 -m venv .venv
 
 Open [the dashboard](http://127.0.0.1:8080), select **pid_datapath**, then press **Run Live Epoch**. Watch the verified count increase from eight to nine. Click a passing row to inspect both Verilog implementations. Inspect the audit feed for a rejected submission. Use only trusted local miners in this prototype.
 
-The [v2 walkthrough](docs/DEMO_SCRIPT.md) shows a four-miner round lasting 2.4023 seconds. Simulation and synthesis of the selected design took 49.63 ms and 308.33 ms respectively. These are sample timings. The [CI configuration](.github/workflows/ci.yml) runs Ruff and pytest on `ubuntu-latest`.
+For the separate five-miner comparison, run `.venv/bin/python -m experiments.competition.hardened` on the pinned build. The [v2 walkthrough](docs/DEMO_SCRIPT.md) shows a four-miner round lasting 2.4023 seconds. Simulation and synthesis of the selected design took 49.63 ms and 308.33 ms respectively. These are sample timings. The [CI configuration](.github/workflows/ci.yml) runs Ruff and pytest on `ubuntu-latest`.
 
 ## What Bittensor adds
 
-Different solver authors can compete without sharing how they search. A validator sends a common task over signed HTTP, checks submissions locally, then can publish relative weights against registered identities. Failed designs and later matching structural fingerprints receive zero in the round. Eligible scores use the baseline-to-candidate cost ratio raised to 2.5 and clipped to [0.05, 25]. See the [mechanism and limitations](docs/MECHANISM_SPEC.md).
+Different solver authors can compete without sharing how they search. A validator sends a common task over signed HTTP, checks submissions locally, then can publish relative weights against registered identities. The current local validator adds 4,096 fresh private samples and deterministic boundaries. Only designs that pass and beat the reference qualify. The three cheapest distinct costs receive ranked credit, shared across matching fingerprints. Copies can still dilute the author’s share. The finalized vote and private V2 predate these changes. See the [mechanism and limitations](docs/MECHANISM_SPEC.md).
 
 | Environment | What was demonstrated |
 | --- | --- |
@@ -45,9 +51,20 @@ Different solver authors can compete without sharing how they search. A validato
 
 Read the public state with `.venv/bin/btcli --network test subnet show 723`. Registration does not imply continuously available miner endpoints. See the [dated readback](docs/TESTNET_PROOF.md) for storage queries.
 
+## Historical testnet vote on NetUID 723
+
+Only two miners participated in this earlier round. Direct was added later for local comparison.
+
+| Testnet miner | Generic gates | Depth | Proxy cost | Normalized vote |
+| --- | ---: | ---: | ---: | ---: |
+| UID 1 · baseline | 1,259 | 65 | 13,534.25 | 19.72% |
+| UID 2 · evolutionary search | 996 | 45 | 7,719.00 | 80.28% |
+
+Search cut proxy cost by **43.0% on this one controller**. Simulation covers sampled inputs. The solver named Evolutionary tries up to three fixed PID templates. The recorded vote used the old public vectors and clipped scoring.
+
 ## Recorded local benchmark
 
-The following eight rounds preceded the additional round in v2. G means generic gates and D means logic depth. These figures describe one run. Search has a time budget, and results can vary by host, tool version and run.
+The following eight rounds used the previous verifier and scoring rules. They preceded the additional round in v2. G means generic gates and D means logic depth. These figures describe one run. Search has a time budget, and results can vary by host, tool version and run.
 
 | Epoch | Hardware Family | Baseline (`G / D / proxy`) | Optimized (`G / D / proxy`) | Evolutionary (`G / D / proxy`) | Best cost change | Adversary (UID 3) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |

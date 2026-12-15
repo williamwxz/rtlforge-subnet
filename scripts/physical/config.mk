@@ -1,0 +1,12 @@
+export DESIGN_NAME = top
+export PLATFORM = nangate45
+export VERILOG_FILES = /work/design.v /cfg/top.v
+export SDC_FILE = /work/clock.sdc
+export DIE_AREA = 0 0 80 80
+export CORE_AREA = 5 5 75 75
+export PLACE_DENSITY = 0.55
+export FOOTPRINT_TCL = /cfg/pins.tcl
+export GPL_RANDOM_SEED = 42
+export GRT_SEED = 42
+export OR_SEED = 42
+export NUM_CORES = 2

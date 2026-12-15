@@ -1,5 +1,7 @@
 # RTLForge — Subtensor Localnet End-to-End On-Chain Proof
 
+This is a historical localnet run under the previous verifier and scoring rules. The [current policy](VALIDATOR_HARDENING.md) has only been exercised offline and over localhost. Its weights differ.
+
 **Date:** 2026-12-14  
 **Command:** `./scripts/localnet_e2e.sh` (exit code `0`)  
 **Node Image:** `ghcr.io/raofoundation/subtensor-localnet:latest` (`linux/arm64` native, Docker `29.9.2`)  

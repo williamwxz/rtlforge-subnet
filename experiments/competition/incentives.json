@@ -1,0 +1,327 @@
+{
+  "experiment_cpu": 1.001523,
+  "experiment_wall": 1.097383,
+  "data": {
+    "case": "crc_engine_e100_1adb1d2336",
+    "fixtures": {
+      "stock": {
+        "passed": true,
+        "stage": null,
+        "cost": 198.8,
+        "fingerprint": "077fa5282f3114ac230fbb118e75502856879645d9270de8c5b9c032b8053d7b",
+        "formal": "proved"
+      },
+      "honest": {
+        "passed": true,
+        "stage": null,
+        "cost": 141.75,
+        "fingerprint": "f0d3ebf785ae5869d5bc76c78c6fd5bfe7e0d573113ab80caf16c8a8dadca807",
+        "formal": "proved"
+      },
+      "copy": {
+        "passed": true,
+        "stage": null,
+        "cost": 141.75,
+        "fingerprint": "f0d3ebf785ae5869d5bc76c78c6fd5bfe7e0d573113ab80caf16c8a8dadca807",
+        "formal": "proved"
+      },
+      "zero": {
+        "passed": false,
+        "stage": "simulation",
+        "cost": null,
+        "fingerprint": null,
+        "formal": "counterexample"
+      },
+      "rare_error": {
+        "passed": true,
+        "stage": null,
+        "cost": 299.6,
+        "fingerprint": "f48be2d78ca93fa8f510e1484c9eaa3584c41b5d919e556b709e206b5ed8d306",
+        "formal": "counterexample"
+      },
+      "ev0": {
+        "passed": true,
+        "stage": null,
+        "cost": 145.25,
+        "fingerprint": "2b9a896d09e1e5cc4d19a8752df6b77f8b50ed6753ab60fb837e876fde7e0c71",
+        "formal": "proved"
+      },
+      "ev1": {
+        "passed": true,
+        "stage": null,
+        "cost": 145.25,
+        "fingerprint": "544395fa4fa8e3347341d9099f5c5274cb0ec880e7fb77ea83228d6179c49271",
+        "formal": "proved"
+      },
+      "ev2": {
+        "passed": true,
+        "stage": null,
+        "cost": 143.5,
+        "fingerprint": "5ff22d948122b485d1f8022f66aa47f1a6784db9713ff557e5968bf7c060d958",
+        "formal": "proved"
+      },
+      "ev3": {
+        "passed": true,
+        "stage": null,
+        "cost": 155.75,
+        "fingerprint": "4ac696b16adffd8fdc1d36f62db8e1877afd96c806caf70e5b05f84b3a44eadf",
+        "formal": "proved"
+      }
+    },
+    "scenarios": {
+      "one": {
+        "order": [
+          "honest",
+          "ev0"
+        ],
+        "uids": [
+          0,
+          1
+        ],
+        "current": {
+          "0": 0.51524,
+          "1": 0.48476
+        },
+        "best_only": {
+          "0": 1,
+          "1": 0
+        },
+        "proved_best": {
+          "0": 1,
+          "1": 0
+        },
+        "two_round_ema": {
+          "0": 0.51524,
+          "1": 0.4847600000000001
+        }
+      },
+      "same_design_x4": {
+        "order": [
+          "honest",
+          "ev0",
+          "ev0",
+          "ev0",
+          "ev0"
+        ],
+        "uids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "current": {
+          "0": 0.51524,
+          "1": 0.48476,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "best_only": {
+          "0": 1,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        },
+        "proved_best": {
+          "0": 1,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "late_copy": {
+        "order": [
+          "honest",
+          "copy"
+        ],
+        "uids": [
+          0,
+          1
+        ],
+        "current": {
+          "0": 1.0,
+          "1": 0.0
+        },
+        "best_only": {
+          "0": 1,
+          "1": 0
+        },
+        "proved_best": {
+          "0": 1,
+          "1": 0
+        }
+      },
+      "first_copy": {
+        "order": [
+          "copy",
+          "honest"
+        ],
+        "uids": [
+          1,
+          0
+        ],
+        "current": {
+          "0": 0.0,
+          "1": 1.0
+        },
+        "best_only": {
+          "0": 0,
+          "1": 1
+        },
+        "proved_best": {
+          "1": 1,
+          "0": 0
+        }
+      },
+      "invalid": {
+        "order": [
+          "honest",
+          "zero"
+        ],
+        "uids": [
+          0,
+          1
+        ],
+        "current": {
+          "0": 1.0,
+          "1": 0.0
+        },
+        "best_only": {
+          "0": 1,
+          "1": 0
+        },
+        "proved_best": {
+          "0": 1,
+          "1": 0
+        },
+        "two_round_ema": {
+          "0": 0.8090339393939394,
+          "1": 0.19096606060606064
+        }
+      },
+      "rare_error": {
+        "order": [
+          "honest",
+          "rare_error"
+        ],
+        "uids": [
+          0,
+          1
+        ],
+        "current": {
+          "0": 0.866569,
+          "1": 0.133431
+        },
+        "best_only": {
+          "0": 1,
+          "1": 0
+        },
+        "proved_best": {
+          "0": 1,
+          "1": 0
+        }
+      },
+      "equal_cost_pair": {
+        "order": [
+          "honest",
+          "ev0",
+          "ev1"
+        ],
+        "uids": [
+          0,
+          1,
+          2
+        ],
+        "current": {
+          "0": 0.347019,
+          "1": 0.326491,
+          "2": 0.326491
+        },
+        "best_only": {
+          "0": 1,
+          "1": 0,
+          "2": 0
+        },
+        "proved_best": {
+          "0": 1,
+          "1": 0,
+          "2": 0
+        }
+      },
+      "coalition": {
+        "order": [
+          "honest",
+          "ev0",
+          "ev1",
+          "ev2",
+          "ev3"
+        ],
+        "uids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "current": {
+          "0": 0.215439,
+          "1": 0.202695,
+          "2": 0.202695,
+          "3": 0.208931,
+          "4": 0.17024
+        },
+        "best_only": {
+          "0": 1,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        },
+        "proved_best": {
+          "0": 1,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "only_invalid": {
+        "order": [
+          "zero"
+        ],
+        "uids": [
+          1
+        ],
+        "current": {
+          "1": 0.0
+        },
+        "best_only": {
+          "1": 0
+        },
+        "proved_best": {
+          "1": 0
+        }
+      },
+      "only_rare": {
+        "order": [
+          "rare_error"
+        ],
+        "uids": [
+          1
+        ],
+        "current": {
+          "1": 1.0
+        },
+        "best_only": {
+          "1": 1
+        },
+        "proved_best": {
+          "1": 0
+        }
+      }
+    }
+  }
+}

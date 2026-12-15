@@ -1,0 +1,5 @@
+ Yosys 0.71+post (git sha1 5628c13240f670b97aaaca3d47940c4afb8ff572, Release, AppleClang clang++ 21.0.0.21000401)
+Imported 659 cells to SAT database.
+Final proof equation: \trigger = 1'0
+Solving problem with 16386 variables and 44114 clauses..
+Interrupted SAT solver: TIMEOUT!

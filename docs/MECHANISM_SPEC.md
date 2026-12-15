@@ -13,36 +13,39 @@ A validator gives miners the same hardware task, checks their Verilog locally an
 | `crc_engine` | Compute a parallel checksum |
 | `pid_datapath` | Compute a bounded motor-control command |
 
-The [validator](../rtlforge/validator/validator.py) derives the testnet seed from the metagraph block number and subnet ID. The local runner accepts a seed prefix. The generator hashes the epoch, family and seed to vary the parameters. The public specification includes the seed and task parameters. The validator withholds its testbench from the request, but anyone with the generator can reconstruct deterministic inputs. Passing the vectors cannot establish equivalence on every input.
+The [validator](../rtlforge/validator/validator.py) derives the testnet seed from the metagraph block number and subnet ID. The local runner accepts a seed prefix. The generator hashes the epoch, family and seed to vary the parameters. The public specification includes the seed and task parameters. The archived 80 cases were publicly reproducible. The local validator adds deterministic boundaries and 4,096 fresh validator-only cases shared within each round. Only the public specification goes to miners. Passing the vectors cannot establish equivalence on every input.
 
 The validator signs each HTTP POST to `/solve` using Bittensor 11 `btauth/1`. The [miner](../rtlforge/miner/server.py) checks the signature, receiver, freshness, replay state and authorized validator identity. Nonces live in memory. The [protocol](../rtlforge/protocol.py) defines the public specification and response.
 
 ## Checks before scoring
 
-1. The [static filter](../rtlforge/verifier/security.py) rejects disallowed constructs such as file access, system commands and synthesis directives.
+1. The [static filter](../rtlforge/verifier/security.py) requires one module named for the challenge and rejects synthesis attributes, file access, system commands and directives. Both tools receive identical normalized source.
 2. Icarus Verilog and `vvp` run the candidate against generated vectors. Compilation failures, timeouts and mismatches fail verification.
-3. [Yosys and ABC](../rtlforge/verifier/eda.py) synthesize generic gates. The flow normalizes source layout and hides internal names, rejects inferred latches and extracts gate count G and longest topological path D. The telemetry key `ppa_cost` holds **C = G × (1 + 0.15 × D)**. This proxy omits routing, load, physical area, nanosecond timing and power.
-4. A [structural fingerprint](../rtlforge/verifier/fingerprint.py) uses four rounds of Weisfeiler–Lehman refinement and SHA-256. It compares connectivity and gate types while ignoring internal names. Within a round, the first passing response for each hash is eligible. Later matches score zero.
+3. [Yosys and ABC](../rtlforge/verifier/eda.py) synthesize generic gates. Yosys checks hierarchy, flattens the design and checks the mapped output. The [graph validator](../rtlforge/verifier/netlist.py) independently requires the public port names, directions, widths, indexing and signedness. It rejects empty, cyclic, disconnected, multiply driven or unknown logic and unsupported cells. Both reference and candidate use the same checked graph for gate count G, longest logic path to an output D and fingerprint. The telemetry key `ppa_cost` holds **C = G × (1 + 0.15 × D)**. This proxy omits routing, load, physical area, nanosecond timing and power.
+4. The graph evaluator packs one sample per bit and evaluates the eight supported primitive types in topological order. Both source RTL and measured gates must match the trusted expected output on every public, boundary and fresh sample. The validator uses one synthesis result per source that passes simulation, including the baseline. An incomplete check, timeout or mismatch prevents scoring. This tests generic gates on sampled inputs. It cannot establish all-input equivalence or post-route correctness.
+5. A [structural fingerprint](../rtlforge/verifier/fingerprint.py) uses four rounds of Weisfeiler–Lehman refinement and SHA-256. It compares connectivity and gate types while ignoring internal names.
 
-The validator orders responses by its receipt timestamp, then UID. Requests currently run sequentially, so query order can decide who receives credit for identical outputs. Independent solvers can converge on the same circuit, and structural changes can evade matching. The fingerprint cannot establish authorship or prevent all collusion. Static filters and timeouts also do not provide complete isolation for hostile inputs.
+Validators must use the same [pinned tools](VALIDATOR_HARDENING.md). Mapping and fingerprints vary by build. Poll order no longer determines credit. Matching hashes share a single allocation. This cannot establish authorship, prevent all collusion or isolate hostile inputs.
 
 ## From scores to a vote
 
-The [scorer](../rtlforge/incentive/scoring.py) assigns zero to failures and later duplicates. For each other design it computes the following values.
+The [scorer](../rtlforge/incentive/scoring.py) requires a valid reference and strictly lower positive cost. Failed designs and baseline matches receive zero. Rank distinct improving costs from low to high. Award the first three tiers as follows.
 
 ```text
-ratio = reference_cost / max(candidate_cost, 0.000001)
-score = clip(ratio ^ 2.5, 0.05, 25)
-round_weight = score / sum(scores)
-moving_average = 0.65 × previous_average + 0.35 × round_weight
+savings = (reference_cost − candidate_cost) / reference_cost
+tier_score = savings ^ 2.5 × rank_multiplier     (1, 0.25, 0.0625)
+claim_score = tier_score / hashes_in_tier / claims_on_hash
+round_weight = claim_score / sum(claim_scores)
 ```
 
-A baseline match scores 1. The exponent rewards larger improvements, and clipping limits outliers. When no positive score exists, all round weights are zero. Missing miners' previous averages decay. The tracker divides each average by the sum of averages when positive. A zero round score can therefore coexist with a positive historical average.
+No positive scores means zero weights and no submission. Proposals contain only positive current weights. The local EMA display combines 65% previous value and 35% round weight for eligible miners, resets missing or unpaid miners and renormalizes. [Controls and limits](VALIDATOR_HARDENING.md) cover copying, identity inflation and rare errors.
 
-On testnet the recorded run started with a fresh tracker. For costs 13,534.25 and 7,719.00 the raw scores were 1 and 4.070829, giving normalized weights of 19.72% and 80.28%. Scaling relative to the maximum yielded stored integers 16,099 and 65,535. Owner UID 0 signed the vote. No testnet payout is established.
+## Historical evidence
+
+The private V2 and recorded testnet round predate these changes. The old score clipped (reference / cost) ^ 2.5 to [0.05, 25], credited the earliest matching hash and allowed a baseline score of 1. On testnet the recorded run started with a fresh tracker. For costs 13,534.25 and 7,719.00 the raw scores were 1 and 4.070829, giving normalized weights of 19.72% and 80.28%. Scaling relative to the maximum yielded stored integers 16,099 and 65,535. Owner UID 0 signed the vote. No testnet payout is established.
 
 ## Validation and next tests
 
 The [tests](../tests/) exercise authentication, invalid logic, prohibited constructs, renamed copies, solvers and dashboard execution. The [recorded local round](DEMO_SCRIPT.md) took 2.4023 seconds for four miners. Its selected design spent 357.96 ms in simulation and synthesis. Verification time depends on design and host.
 
-Before using scores for independent operators, test randomized query order, separately generated verification inputs, formal equivalence, stronger execution isolation and cross-validator reproducibility. Compare the proxy ranking with power, timing and area after place and route.
+Before recruiting independent operators, test private commitments, general equivalence checks, stronger execution isolation and cross-validator agreement. The [routed comparison](SHIFT_ADD_RESULTS.md) covers one challenge.

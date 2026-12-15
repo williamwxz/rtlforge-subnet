@@ -1,4 +1,4 @@
-"""Evolutionary / local-search RTL optimizer using real Yosys PPA feedback.
+"""Small fixed template sweep using Yosys proxy feedback (legacy name Evolutionary).
 
 Explores multiple silicon microarchitectures per challenge (Brent-Kung & Kogge-Stone
 parallel-prefix adders, fused Baugh-Wooley partial-product Wallace trees, exact-width
@@ -599,7 +599,7 @@ def _pid_candidate(
 
 
 class EvolutionarySolver(BaseSolver):
-    """Multi-architecture local-search RTL optimizer backed by live Yosys PPA evaluation."""
+    """Try up to three arithmetic or four CRC templates within a wall-time budget."""
 
     name = "evolutionary_yosys_search"
 

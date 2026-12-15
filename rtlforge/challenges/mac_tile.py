@@ -166,6 +166,7 @@ def generate_mac_challenge(seed: str, epoch: int) -> ChallengeInstance:
         "    initial begin",
         "        errors = 0;",
     ]
+    public_inputs = []
     for idx, (a_v, b_v, bias) in enumerate(vectors):
         a_pack = sum((val & mask) << (i * input_width) for i, val in enumerate(a_v))
         b_pack = sum((val & mask) << (i * input_width) for i, val in enumerate(b_v))
@@ -173,6 +174,7 @@ def generate_mac_challenge(seed: str, epoch: int) -> ChallengeInstance:
         tb_lines.append(f"        a_vec = {verilog_hex(a_pack, lanes * input_width)};")
         tb_lines.append(f"        b_vec = {verilog_hex(b_pack, lanes * input_width)};")
         tb_lines.append(f"        bias  = {verilog_hex(bias, acc_width)};")
+        public_inputs.append((a_pack, b_pack, bias))
         tb_lines.append("        #1;")
         tb_lines.append(
             f"        if (acc_out !== {verilog_hex(exp, acc_width)}) begin "
@@ -197,4 +199,5 @@ def generate_mac_challenge(seed: str, epoch: int) -> ChallengeInstance:
         hidden_testbench="\n".join(tb_lines) + "\n",
         baseline_rtl=baseline_rtl,
         num_test_vectors=len(vectors),
+        public_inputs=tuple(public_inputs),
     )

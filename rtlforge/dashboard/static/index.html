@@ -310,13 +310,13 @@
       document.getElementById("kpi-validator").textContent = "Validator: " + shortHk(telemetry.validator_hotkey);
 
       // Compute KPIs
-      let bestPct = 0, bestRatio = 1, bestLabel = "No epochs yet";
+      let bestPct = 0, bestRatio = 1, bestLabel = epochs.length ? "No improvement" : "No epochs yet";
       let totalAdv = 0, blockedAdv = 0;
       const solverNames = {};
       for (const ep of epochs) {
         for (const s of ep.submissions) {
           solverNames[s.uid] = s.solver_name;
-          if (s.verification.passed && !s.is_duplicate && s.verification.ppa_cost) {
+          if (s.verification.passed && s.verification.ppa_cost) {
             const pct = (1 - s.verification.ppa_cost / ep.baseline_ppa_cost) * 100;
             if (pct > bestPct) {
               bestPct = pct;
@@ -331,16 +331,19 @@
         }
       }
       document.getElementById("kpi-best-ppa").textContent =
-        epochs.length ? `-${bestPct.toFixed(1)}% (${bestRatio.toFixed(2)}x)` : "-";
+        bestPct > 0 ? `-${bestPct.toFixed(1)}% (${bestRatio.toFixed(2)}x)` : "-";
       document.getElementById("kpi-best-family").textContent = bestLabel;
       document.getElementById("kpi-blocked").textContent = `${blockedAdv} / ${totalAdv}`;
 
       const finalWeights = telemetry.final_ema_weights || {};
       const entries = Object.entries(finalWeights).sort((a, b) => b[1] - a[1]);
-      if (entries.length) {
+      if (entries.length && entries[0][1] > 0) {
         const [topUid, topW] = entries[0];
         document.getElementById("kpi-top-ema").textContent = `${(topW * 100).toFixed(1)}%`;
         document.getElementById("kpi-top-solver").textContent = `UID ${topUid}: ${solverNames[topUid] || "miner"}`;
+      } else {
+        document.getElementById("kpi-top-ema").textContent = "—";
+        document.getElementById("kpi-top-solver").textContent = "No eligible design";
       }
       const advUid = Object.keys(solverNames).find(u => String(solverNames[u]).startsWith("adversarial"));
       if (advUid !== undefined && finalWeights[advUid] !== undefined) {
@@ -415,9 +418,9 @@
     function renderPpaList(epochs) {
       const container = document.getElementById("ppa-list");
       container.innerHTML = [...epochs].reverse().map(ep => {
-        const valid = ep.submissions.filter(s => s.verification.passed && !s.is_duplicate && s.verification.ppa_cost);
+        const valid = ep.submissions.filter(s => s.verification.passed && s.verification.ppa_cost);
         const maxPpa = Math.max(ep.baseline_ppa_cost, ...valid.map(s => s.verification.ppa_cost));
-        const best = valid.reduce((a, b) => (b.verification.ppa_cost < a.verification.ppa_cost ? b : a), valid[0]);
+        const best = valid.filter(s => s.normalized_weight > 0).reduce((a, b) => (!a || b.verification.ppa_cost < a.verification.ppa_cost ? b : a), null);
         const gainPct = best ? ((1 - best.verification.ppa_cost / ep.baseline_ppa_cost) * 100).toFixed(1) : "0.0";
         const bars = valid.map(s => {
           const wPct = Math.max(4, (s.verification.ppa_cost / maxPpa) * 100);
@@ -433,8 +436,8 @@
         return `
           <div class="ppa-row" onclick="selectSubmission(${ep.epoch}, ${best ? best.uid : 0})">
             <div class="ppa-head">
-              <span><b>Epoch ${ep.epoch}</b> · ${escapeHtml(ep.family)}</span>
-              <span class="emerald">-${gainPct}% vs base (${ep.baseline_ppa_cost.toFixed(1)})</span>
+              <span><b>Epoch ${ep.epoch}</b> · ${escapeHtml(ep.family)} · ${ep.sampled_vectors ? Number(ep.sampled_vectors) + " samples" : "legacy"}</span>
+              <span class="emerald">${best ? "-" + gainPct + "% vs base" : "No eligible design"} (${ep.baseline_ppa_cost.toFixed(1)})</span>
             </div>
             ${bars}
           </div>
@@ -450,7 +453,7 @@
           const v = s.verification;
           const key = `${ep.epoch}:${s.uid}`;
           let statusBadge = `<span class="badge badge-pass">PASS</span>`;
-          if (s.is_duplicate) statusBadge = `<span class="badge badge-dup">DUP(0)</span>`;
+          if (s.is_duplicate) statusBadge = `<span class="badge badge-dup">MATCH</span>`;
           else if (!v.passed) statusBadge = `<span class="badge badge-fail">FAIL:${escapeHtml(v.stage_failed || "err")}</span>`;
           rows.push(`
             <tr data-key="${key}" class="${selectedKey === key ? "selected" : ""}" onclick="selectSubmission(${ep.epoch}, ${s.uid})">
@@ -481,9 +484,9 @@
               <div class="audit-item">
                 <div class="top">
                   <span>Epoch ${ep.epoch} · ${escapeHtml(ep.family)} · UID ${s.uid}</span>
-                  <span class="badge badge-dup">WL CLONE HASH -> 0.0</span>
+                  <span class="badge badge-dup">SHARED HASH</span>
                 </div>
-                <div>Netlist hash <code>${escapeHtml((s.verification.structural_hash || "").slice(0, 14))}…</code> matched earlier submission from <code>${shortHk(s.duplicate_of_hotkey)}</code>. Renamed copycat penalized to 0.0.</div>
+                <div>Netlist hash <code>${escapeHtml((s.verification.structural_hash || "").slice(0, 14))}…</code> also appeared in this round. Recorded weight ${s.normalized_weight.toFixed(4)}.</div>
               </div>
             `);
           } else if (!s.verification.passed) {
@@ -518,7 +521,7 @@
         `Epoch ${ep.epoch} · ${ep.family} · UID ${sub.uid} (${sub.solver_name})`;
 
       const hashBadge = sub.is_duplicate
-        ? `<span class="badge badge-dup">CLONE HASH COLLISION</span>`
+        ? `<span class="badge badge-dup">MATCHING HASH</span>`
         : (v.passed ? `<span class="badge badge-pass">UNIQUE VERIFIED NETLIST</span>` : `<span class="badge badge-fail">REJECTED (${escapeHtml(v.stage_failed)})</span>`);
 
       document.getElementById("inspector-meta").innerHTML = `

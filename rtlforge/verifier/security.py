@@ -44,8 +44,8 @@ class SecurityCheckResult:
 
 def strip_verilog_comments(code: str) -> str:
     """Strip /* ... */ and // ... comments while preserving line structure."""
-    no_block = re.sub(r"/\*.*?\*/", " ", code, flags=re.DOTALL)
-    return re.sub(r"//[^\n]*", "", no_block)
+    # Honor the first comment opener. A block opener inside a line comment is inert.
+    return re.sub(r"//[^\r\n]*|/\*.*?\*/", " ", code, flags=re.DOTALL)
 
 
 def check_rtl_security(rtl_code: str, expected_module_name: str) -> SecurityCheckResult:
@@ -73,6 +73,20 @@ def check_rtl_security(rtl_code: str, expected_module_name: str) -> SecurityChec
 
     cleaned = strip_verilog_comments(rtl_code)
 
+    # Constrain the accepted language before either tool parses it. Preserve @(*).
+    if not re.fullmatch(r"[A-Za-z_]\w*", expected_module_name, re.ASCII) or not (
+        re.match(rf"\s*module\s+{re.escape(expected_module_name)}\s*\(", cleaned)
+        and re.search(r"\bendmodule\s*\Z", cleaned)
+        and re.findall(r"\b(?:module|macromodule|endmodule)\b", cleaned) == ["module", "endmodule"]
+    ):
+        return SecurityCheckResult(False, "Expected only the required top module")
+    if (
+        not cleaned.isascii()
+        or any(token in cleaned for token in ('"', "\\", "/*", "*/"))
+        or re.search(r"\(\s*\*", re.sub(r"@\s*\(\s*\*\s*\)", "", cleaned))
+    ):
+        return SecurityCheckResult(False, "Attributes or unsupported Verilog syntax")
+
     # Reject all Verilog system tasks except $signed and $unsigned (blocks $system, $fopen, $readmem*, etc.).
     for match in SYSTEM_TASK_RE.finditer(cleaned):
         task = match.group(0)
@@ -92,16 +106,9 @@ def check_rtl_security(rtl_code: str, expected_module_name: str) -> SecurityChec
             ok=False, reason="Forbidden non-synthesizable delay control (#) detected"
         )
 
-    if re.search(r"\bmodule\s+tb_hidden\b", cleaned):
+    if "`" in cleaned or re.search(r"\btb_hidden\b", cleaned):
         return SecurityCheckResult(
-            ok=False, reason="Submission may not redefine hidden testbench module 'tb_hidden'"
-        )
-
-    expected_mod_re = re.compile(rf"\bmodule\s+{re.escape(expected_module_name)}\b")
-    if not expected_mod_re.search(cleaned):
-        return SecurityCheckResult(
-            ok=False,
-            reason=f"Required top-level module '{expected_module_name}' not found in submission",
+            ok=False, reason="Directives and testbench references are forbidden"
         )
 
     return SecurityCheckResult(ok=True)
