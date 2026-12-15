@@ -306,11 +306,11 @@ def main() -> int:
         if active_val_name == "rtlforge_validator"
         else owner.hotkey.ss58_address
     )
-    allowed_hks = {validator_w.hotkey.ss58_address, owner.hotkey.ss58_address}
+    allowed_hks = {active_val_hk}
 
     srv = _BackgroundMinerServer(
         uid=2,
-        hotkey_ss58=miner_w.hotkey.ss58_address,
+        signer=miner_w,
         solver=EvolutionarySolver(time_budget_s=4.0),
         allowed_validator_hotkeys=allowed_hks,
     )

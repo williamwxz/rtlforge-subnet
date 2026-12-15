@@ -19,7 +19,9 @@ from rtlforge.challenges import generate_challenge
 from rtlforge.challenges.private import validation_challenge
 from rtlforge.incentive import RawSubmission, score_epoch_submissions
 from rtlforge.miner.server import build_solver, create_miner_app
-from rtlforge.protocol import SolveRequest, SolveResponse
+from rtlforge.protocol import PublicChallengeSpec, SolveResponse
+from rtlforge.sealed import Reveal, Round, authenticate_reply
+from rtlforge.sealed import encode as wire
 from rtlforge.verifier import verify_rtl
 
 ROLES = ("optimized", "evolutionary")
@@ -82,33 +84,64 @@ def check_task(packet, run, issuer, spec=SPEC):
 async def solve(task, role, miner=None):
     miner, caller = miner or make_dev_keypair(), make_dev_keypair()
     solver = build_solver(role)
+
+    class TimedSolver:
+        name = solver.name
+        generation_ms = 0.0
+
+        def solve(self, spec):
+            start = time.perf_counter()
+            rtl = solver.solve(spec)
+            self.generation_ms = (time.perf_counter() - start) * 1000
+            return rtl
+
+    timed = TimedSolver()
     app = create_miner_app(
-        miner_hotkey_ss58=miner.ss58_address,
-        solver=solver,
+        signer=miner,
+        solver=timed,
         allowed_validator_hotkeys={caller.ss58_address},
     )
-    body = SolveRequest(challenge=task["data"]["spec"]).model_dump_json().encode()
-    headers = sign_btauth_request(
-        caller, method="POST", path="/solve", body=body, receiver_ss58=miner.ss58_address
-    )
+    # Historical single-miner artifact harness. Each call is its own sealed session.
+    frame = Round.fresh(PublicChallengeSpec.model_validate(task["data"]["spec"]), 10)
     origin = host()
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://localhost"
     ) as client:
         start = time.perf_counter()
-        response = await client.post("/solve", headers=headers, content=body)
+        for path in ("/commit", "/reveal"):
+            body = wire(frame)
+            headers = sign_btauth_request(
+                caller, method="POST", path=path, body=body, receiver_ss58=miner.ss58_address
+            )
+            response = await client.post(path, headers=headers, content=body)
+            response.raise_for_status()
+            data = authenticate_reply(
+                caller.ss58_address,
+                miner.ss58_address,
+                frame,
+                response.headers["X-RTLForge-Signature"],
+                response.content,
+            )
+            if path == "/commit":
+                frame = Reveal(round=frame, digest=data.digest)
         elapsed = (time.perf_counter() - start) * 1000
-        response.raise_for_status()
-        replay = await client.post("/solve", headers=headers, content=body)
+        replay = await client.post(path, headers=headers, content=body)
         if replay.status_code != 401:
             raise RuntimeError("request replay accepted")
+        result = SolveResponse(
+            challenge_id=frame.round.challenge.challenge_id,
+            miner_hotkey=miner.ss58_address,
+            solver_name=solver.name,
+            rtl_code=data.rtl,
+            generation_time_ms=timed.generation_ms,
+        )
     return sign(
         miner,
         {
             "task_hash": sha256(encode(task)).hexdigest(),
             "role": role,
             "origin": origin,
-            "response": response.json(),
+            "response": result.model_dump(),
             "request_ms": elapsed,
             "replay_status": replay.status_code,
             "trace": [asdict(t) for t in getattr(solver, "last_search_trace", [])],

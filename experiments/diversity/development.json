@@ -1,0 +1,289 @@
+[
+  {
+    "family": "fir_filter",
+    "seed": "cedar-local",
+    "epoch": 1
+  },
+  {
+    "family": "fir_filter",
+    "seed": "cedar-local",
+    "epoch": 2
+  },
+  {
+    "family": "fir_filter",
+    "seed": "cedar-local",
+    "epoch": 3
+  },
+  {
+    "family": "fir_filter",
+    "seed": "cedar-local",
+    "epoch": 4
+  },
+  {
+    "family": "fir_filter",
+    "seed": "cedar-local",
+    "epoch": 5
+  },
+  {
+    "family": "mac_tile",
+    "seed": "cedar-local",
+    "epoch": 1
+  },
+  {
+    "family": "mac_tile",
+    "seed": "cedar-local",
+    "epoch": 2
+  },
+  {
+    "family": "mac_tile",
+    "seed": "cedar-local",
+    "epoch": 3
+  },
+  {
+    "family": "mac_tile",
+    "seed": "cedar-local",
+    "epoch": 4
+  },
+  {
+    "family": "mac_tile",
+    "seed": "cedar-local",
+    "epoch": 5
+  },
+  {
+    "family": "crc_engine",
+    "seed": "cedar-local",
+    "epoch": 1
+  },
+  {
+    "family": "crc_engine",
+    "seed": "cedar-local",
+    "epoch": 2
+  },
+  {
+    "family": "crc_engine",
+    "seed": "cedar-local",
+    "epoch": 3
+  },
+  {
+    "family": "crc_engine",
+    "seed": "cedar-local",
+    "epoch": 4
+  },
+  {
+    "family": "crc_engine",
+    "seed": "cedar-local",
+    "epoch": 5
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "cedar-local",
+    "epoch": 1
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "cedar-local",
+    "epoch": 2
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "cedar-local",
+    "epoch": 3
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "cedar-local",
+    "epoch": 4
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "cedar-local",
+    "epoch": 5
+  },
+  {
+    "family": "fir_filter",
+    "seed": "quartz-train",
+    "epoch": 1
+  },
+  {
+    "family": "fir_filter",
+    "seed": "quartz-train",
+    "epoch": 2
+  },
+  {
+    "family": "fir_filter",
+    "seed": "quartz-train",
+    "epoch": 3
+  },
+  {
+    "family": "fir_filter",
+    "seed": "quartz-train",
+    "epoch": 4
+  },
+  {
+    "family": "fir_filter",
+    "seed": "quartz-train",
+    "epoch": 5
+  },
+  {
+    "family": "mac_tile",
+    "seed": "quartz-train",
+    "epoch": 1
+  },
+  {
+    "family": "mac_tile",
+    "seed": "quartz-train",
+    "epoch": 2
+  },
+  {
+    "family": "mac_tile",
+    "seed": "quartz-train",
+    "epoch": 3
+  },
+  {
+    "family": "mac_tile",
+    "seed": "quartz-train",
+    "epoch": 4
+  },
+  {
+    "family": "mac_tile",
+    "seed": "quartz-train",
+    "epoch": 5
+  },
+  {
+    "family": "crc_engine",
+    "seed": "quartz-train",
+    "epoch": 1
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "quartz-train",
+    "epoch": 1
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "quartz-train",
+    "epoch": 2
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "quartz-train",
+    "epoch": 3
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "quartz-train",
+    "epoch": 4
+  },
+  {
+    "family": "pid_datapath",
+    "seed": "quartz-train",
+    "epoch": 5
+  },
+  {
+    "family": "fir_filter",
+    "seed": "marlin-training",
+    "epoch": 0
+  },
+  {
+    "family": "fir_filter",
+    "seed": "marlin-training",
+    "epoch": 1
+  },
+  {
+    "family": "fir_filter",
+    "seed": "marlin-training",
+    "epoch": 2
+  },
+  {
+    "family": "fir_filter",
+    "seed": "marlin-training",
+    "epoch": 3
+  },
+  {
+    "family": "fir_filter",
+    "seed": "marlin-training",
+    "epoch": 4
+  },
+  {
+    "family": "fir_filter",
+    "seed": "marlin-training",
+    "epoch": 5
+  },
+  {
+    "family": "fir_filter",
+    "seed": "marlin-training",
+    "epoch": 6
+  },
+  {
+    "family": "fir_filter",
+    "seed": "marlin-training",
+    "epoch": 7
+  },
+  {
+    "family": "crc_engine",
+    "seed": "marlin-training",
+    "epoch": 0
+  },
+  {
+    "family": "crc_engine",
+    "seed": "marlin-training",
+    "epoch": 1
+  },
+  {
+    "family": "crc_engine",
+    "seed": "marlin-training",
+    "epoch": 2
+  },
+  {
+    "family": "crc_engine",
+    "seed": "marlin-training",
+    "epoch": 3
+  },
+  {
+    "family": "crc_engine",
+    "seed": "marlin-training",
+    "epoch": 4
+  },
+  {
+    "family": "crc_engine",
+    "seed": "marlin-training",
+    "epoch": 5
+  },
+  {
+    "family": "crc_engine",
+    "seed": "marlin-training",
+    "epoch": 6
+  },
+  {
+    "family": "crc_engine",
+    "seed": "marlin-training",
+    "epoch": 7
+  },
+  {
+    "family": "mac_tile",
+    "parameters": {
+      "lanes": 6,
+      "input_width": 4,
+      "acc_width": 16,
+      "apply_relu": true,
+      "clamp_max": null
+    }
+  },
+  {
+    "family": "crc_engine",
+    "parameters": {
+      "taps": 6,
+      "data_width": 10,
+      "coeff_width": 10,
+      "out_width": 23,
+      "coeffs": [
+        255,
+        218,
+        126,
+        126,
+        218,
+        255
+      ]
+    }
+  }
+]

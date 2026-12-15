@@ -28,13 +28,13 @@ class PublicChallengeSpec(BaseModel):
 
 
 class SolveRequest(BaseModel):
-    """Request payload POSTed by validator to a miner's /solve endpoint."""
+    """Legacy artifact request. Active miner frames live in rtlforge.sealed."""
 
     challenge: PublicChallengeSpec
 
 
 class SolveResponse(BaseModel):
-    """Response payload returned by a miner's /solve endpoint."""
+    """Offline artifact format for an opened answer."""
 
     challenge_id: str
     miner_hotkey: str

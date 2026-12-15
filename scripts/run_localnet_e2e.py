@@ -245,10 +245,9 @@ def main() -> int:
                 ("miner_base", BaselineSolver()),
             ]
             for idx, (m_name, solver) in enumerate(miner_specs):
-                m_hk = wallets[m_name].hotkey.ss58_address
                 srv = _BackgroundMinerServer(
                     uid=idx,
-                    hotkey_ss58=m_hk,
+                    signer=wallets[m_name],
                     solver=solver,
                     allowed_validator_hotkeys=allowed,
                 )

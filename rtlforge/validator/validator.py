@@ -8,6 +8,8 @@ import math
 import socket
 import threading
 import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any
@@ -39,15 +41,13 @@ from rtlforge.miner.solvers import (
 from rtlforge.protocol import (
     ChallengeFamily,
     EpochTelemetry,
-    PublicChallengeSpec,
-    SolveRequest,
-    SolveResponse,
     VerificationResult,
 )
+from rtlforge.sealed import MAX_REPLY, Reveal, Round, authenticate_reply, encode
 from rtlforge.verifier import verify_rtl
 
 console = Console()
-POLICY = "sampled-top3-v1"
+POLICY = "sealed-sampled-top3-v1"
 
 
 @dataclass(frozen=True)
@@ -76,33 +76,87 @@ class RTLForgeValidator:
         self.weight_tracker = MovingAverageWeightTracker(alpha=self.scoring_config.ema_alpha)
         self.http_timeout_s = http_timeout_s
 
-    def query_miner(
-        self,
-        client: httpx.Client,
-        target: MinerTarget,
-        spec: PublicChallengeSpec,
-    ) -> tuple[SolveResponse | None, int, str | None]:
-        """POST a signed `btauth/1` /solve request to one miner and return (response, ts_ns, error)."""
-        req = SolveRequest(challenge=spec)
-        raw_body = req.model_dump_json().encode("utf-8")
-        headers = sign_btauth_request(
-            self.signer,
-            method="POST",
-            path="/solve",
-            body=raw_body,
-            receiver_ss58=target.hotkey,
-        )
-        headers["Content-Type"] = "application/json"
+        self._slots = threading.BoundedSemaphore(32)
 
-        url = f"{target.url.rstrip('/')}/solve"
+    def _exchange(self, client, target, frame, deadline):
+        path = "/commit" if isinstance(frame, Round) else "/reveal"
         try:
-            resp = client.post(url, content=raw_body, headers=headers, timeout=self.http_timeout_s)
-            ts_ns = time.time_ns()
-            if resp.status_code != 200:
-                return None, ts_ns, f"HTTP {resp.status_code}: {resp.text[:240]}"
-            return SolveResponse.model_validate(resp.json()), ts_ns, None
-        except (httpx.HTTPError, ValueError) as exc:
-            return None, time.time_ns(), f"HTTP request failed: {exc}"
+            body = encode(frame)
+            headers = sign_btauth_request(
+                self.signer, method="POST", path=path, body=body, receiver_ss58=target.hotkey
+            )
+            headers.update({"Content-Type": "application/json", "Accept-Encoding": "identity"})
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return None
+            with client.stream(
+                "POST",
+                target.url.rstrip("/") + path,
+                content=body,
+                headers=headers,
+                timeout=remaining,
+                follow_redirects=False,
+            ) as response:
+                if response.status_code != 200 or "content-encoding" in response.headers:
+                    return None
+                data = bytearray()
+                limit = MAX_REPLY if isinstance(frame, Reveal) else 128
+                for chunk in response.iter_bytes():
+                    if time.monotonic() >= deadline or len(data) + len(chunk) > limit:
+                        return None
+                    data.extend(chunk)
+                payload = authenticate_reply(
+                    self.hotkey_ss58,
+                    target.hotkey,
+                    frame,
+                    response.headers.get("X-RTLForge-Signature", ""),
+                    bytes(data),
+                )
+            end = frame.commit_by if isinstance(frame, Round) else frame.round.reveal_by
+            if time.monotonic() < deadline and time.time_ns() < end:
+                return payload, time.time_ns()
+        except Exception:  # noqa: BLE001 - untrusted responses must not escape to telemetry
+            return None
+        return None
+
+    def _phase(self, client, requests, deadline):
+        pool = ThreadPoolExecutor(max_workers=16)
+        try:
+            futures = {}
+            for target, frame in requests:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not self._slots.acquire(timeout=remaining):
+                    break
+                future = pool.submit(self._exchange, client, target, frame, deadline)
+                future.add_done_callback(lambda _: self._slots.release())
+                futures[future] = target
+            done, _ = wait(futures, timeout=max(0, deadline - time.monotonic()))
+            return {futures[f]: f.result() for f in done if f.result() is not None}
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+
+    def collect(self, client, targets, spec):
+        """Freeze the successful commit set. Late futures cannot mutate either snapshot."""
+        if len(targets) > 256:
+            raise ValueError("too many miner targets")
+        uids = Counter(t.uid for t in targets)
+        keys = Counter(t.hotkey for t in targets)
+        peers = [t for t in targets if t.uid >= 0 and uids[t.uid] == keys[t.hotkey] == 1]
+        start = time.monotonic()
+        r = Round.fresh(spec, self.http_timeout_s)
+        commits = self._phase(client, [(t, r) for t in peers], start + self.http_timeout_s)
+        if commits and len(commits) < len(peers):
+            # An absent commitment cannot shorten the common commit window.
+            time.sleep(max(0, start + self.http_timeout_s - time.monotonic()))
+        frozen = tuple(
+            (t, Reveal(round=r, digest=commits[t][0].digest)) for t in peers if t in commits
+        )
+        opened = self._phase(
+            client,
+            frozen,
+            min(time.monotonic() + self.http_timeout_s, start + 2 * self.http_timeout_s),
+        )
+        return {t: (opening.rtl, stamp) for t, (opening, stamp) in opened.items()}
 
     def run_epoch(
         self,
@@ -132,43 +186,36 @@ class RTLForgeValidator:
             )
 
         own_client = client is None
-        http_client = client if client is not None else httpx.Client(timeout=self.http_timeout_s)
+        http_client = (
+            client
+            if client is not None
+            else httpx.Client(timeout=self.http_timeout_s, trust_env=False)
+        )
         raw_submissions: list[RawSubmission] = []
         try:
+            opened = self.collect(http_client, targets, challenge.public_spec)
+            uid_counts = Counter(t.uid for t in targets)
             for target in targets:
-                solve_resp, submitted_at_ns, req_err = self.query_miner(
-                    http_client, target, challenge.public_spec
-                )
-                if solve_resp and (
-                    solve_resp.challenge_id != challenge.public_spec.challenge_id
-                    or solve_resp.miner_hotkey != target.hotkey
-                ):
-                    req_err = "Challenge or miner mismatch"
-                if req_err is not None or solve_resp is None:
-                    raw_submissions.append(
-                        RawSubmission(
-                            uid=target.uid,
-                            hotkey=target.hotkey,
-                            solver_name=target.label or "unreachable",
-                            submitted_at_ns=submitted_at_ns,
-                            verification=VerificationResult(
-                                passed=False,
-                                stage_failed="network",
-                                error_message=req_err or "Empty miner response",
-                            ),
-                        )
+                if target.uid < 0 or uid_counts[target.uid] != 1:
+                    continue  # a conflicting UID cannot invalidate unrelated miners
+                rtl, submitted_at_ns = opened.get(target, (None, 0))
+                check = (
+                    verify_rtl(challenge, rtl)
+                    if rtl is not None
+                    else VerificationResult(
+                        passed=False,
+                        stage_failed="network",
+                        error_message="No valid sealed opening",
                     )
-                    continue
-
-                ver = verify_rtl(challenge, solve_resp.rtl_code)
+                )
                 raw_submissions.append(
                     RawSubmission(
                         uid=target.uid,
                         hotkey=target.hotkey,
-                        solver_name=solve_resp.solver_name,
+                        solver_name=target.label or "miner",
                         submitted_at_ns=submitted_at_ns,
-                        verification=ver,
-                        rtl_code=solve_resp.rtl_code,
+                        verification=check,
+                        rtl_code=rtl,
                     )
                 )
         finally:
@@ -211,24 +258,26 @@ class _BackgroundMinerServer:
         solver: BaseSolver,
         allowed_validator_hotkeys: set[str],
         dev_uri: str | None = None,
-        hotkey_ss58: str | None = None,
+        signer: Any | None = None,
     ) -> None:
         self.uid = uid
-        if hotkey_ss58 is not None:
-            self.keypair = None
-            self.hotkey = hotkey_ss58
-        else:
-            self.keypair = make_dev_keypair(dev_uri)
-            self.hotkey = resolve_hotkey_ss58(self.keypair)
+        self.keypair = signer if signer is not None else make_dev_keypair(dev_uri)
+        self.hotkey = resolve_hotkey_ss58(self.keypair)
         self.solver = solver
         self.port = _find_free_port()
         self.url = f"http://127.0.0.1:{self.port}"
         self.app = create_miner_app(
-            miner_hotkey_ss58=self.hotkey,
+            signer=self.keypair,
             solver=solver,
             allowed_validator_hotkeys=allowed_validator_hotkeys,
         )
-        self._config = uvicorn.Config(self.app, host="127.0.0.1", port=self.port, log_level="error")
+        self._config = uvicorn.Config(
+            self.app,
+            host="127.0.0.1",
+            port=self.port,
+            log_level="error",
+            timeout_graceful_shutdown=2,
+        )
         self._server = uvicorn.Server(self._config)
         self._thread = threading.Thread(target=self._server.run, daemon=True)
 
@@ -251,7 +300,8 @@ class _BackgroundMinerServer:
 
     def stop(self) -> None:
         self._server.should_exit = True
-        self._thread.join(timeout=5.0)
+        if self._thread.is_alive():
+            self._thread.join(timeout=5.0)
 
 
 def _find_free_port() -> int:
@@ -267,7 +317,7 @@ def run_local_multi_epoch(
     telemetry_out: Path = Path("artifacts/demo_telemetry.json"),
 ) -> dict[str, Any]:
     """Spin up 4 live FastAPI miners (Evolutionary, Optimized, Baseline, Adversarial) and run signed epochs."""
-    val_keypair = make_dev_keypair("//RTLForgeValidator")
+    val_keypair = make_dev_keypair()
     validator = RTLForgeValidator(signer=val_keypair, http_timeout_s=25.0)
     allowed = {validator.hotkey_ss58}
 
@@ -281,25 +331,21 @@ def run_local_multi_epoch(
     servers = [
         _BackgroundMinerServer(
             uid=0,
-            dev_uri="//RTLForgeMinerEvol",
             solver=evol_solver,
             allowed_validator_hotkeys=allowed,
         ),
         _BackgroundMinerServer(
             uid=1,
-            dev_uri="//RTLForgeMinerOpt",
             solver=opt_solver,
             allowed_validator_hotkeys=allowed,
         ),
         _BackgroundMinerServer(
             uid=2,
-            dev_uri="//RTLForgeMinerBase",
             solver=base_solver,
             allowed_validator_hotkeys=allowed,
         ),
         _BackgroundMinerServer(
             uid=3,
-            dev_uri="//RTLForgeMinerAdv",
             solver=adv_solver,
             allowed_validator_hotkeys=allowed,
         ),

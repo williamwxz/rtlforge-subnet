@@ -41,7 +41,7 @@ For the separate five-miner comparison, run `.venv/bin/python -m experiments.com
 
 ## What Bittensor adds
 
-Different solver authors can compete without sharing how they search. A validator sends a common task over signed HTTP, checks submissions locally, then can publish relative weights against registered identities. The current local validator adds 4,096 fresh private samples and deterministic boundaries. Only designs that pass and beat the reference qualify. The three cheapest distinct costs receive ranked credit, shared across matching fingerprints. Copies can still dilute the author’s share. The finalized vote and private V2 predate these changes. See the [mechanism and limitations](docs/MECHANISM_SPEC.md).
+Different solver authors can compete without sharing how they search. A validator sends a common task over signed HTTP, checks submissions locally, then can publish relative weights against registered identities. The current local validator adds 4,096 fresh private samples and deterministic boundaries. Only designs that pass and beat the reference qualify. The three cheapest distinct costs receive ranked credit, shared across matching fingerprints. The local validator [freezes signed commitments](docs/SEALED_ROUNDS.md) before requesting any source. Three identities that know the same design in advance can still take 75% of its credit against one honest claimant. The finalized vote and private V2 predate these changes. The sealed protocol has only been tested locally. See the [mechanism and limitations](docs/MECHANISM_SPEC.md).
 
 | Environment | What was demonstrated |
 | --- | --- |

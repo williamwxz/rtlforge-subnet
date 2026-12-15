@@ -11,7 +11,8 @@ from rtlforge.auth import make_dev_keypair
 from rtlforge.challenges import ALL_FAMILIES, generate_challenge
 from rtlforge.challenges.private import SAMPLES, validation_challenge
 from rtlforge.incentive import MovingAverageWeightTracker, RawSubmission, score_epoch_submissions
-from rtlforge.protocol import SolveRequest, SolveResponse, VerificationResult
+from rtlforge.protocol import VerificationResult
+from rtlforge.sealed import Opening, Reveal, Round, seal, signed_reply
 from rtlforge.validator import validator as val
 from rtlforge.verifier import verify_rtl
 from rtlforge.verifier.eda import run_iverilog_sim
@@ -79,25 +80,27 @@ def test_signed_public_requests_and_shared_checks(monkeypatch):
     c = generate_challenge(SEED, 0)
     calls = []
 
+    keys = [make_dev_keypair() for _ in range(2)]
+    opening = Opening(nonce="a" * 64, rtl=c.baseline_rtl)
+
     def handle(req):
-        assert req.content == SolveRequest(challenge=c.public_spec).model_dump_json().encode()
-        return httpx.Response(
-            200,
-            json=SolveResponse(
-                challenge_id=c.public_spec.challenge_id,
-                miner_hotkey=validator.hotkey_ss58,
-                solver_name="fixture",
-                rtl_code=c.baseline_rtl,
-                generation_time_ms=0,
-            ).model_dump(),
-        )
+        key = keys[int(req.url.host[-1])]
+        if req.url.path == "/commit":
+            frame = Round.model_validate_json(req.content)
+            assert frame.challenge == c.public_spec
+            reply = seal(validator.hotkey_ss58, key.ss58_address, frame, opening)
+        else:
+            frame = Reveal.model_validate_json(req.content)
+            reply = opening
+        sig, body = signed_reply(key, validator.hotkey_ss58, frame, reply)
+        return httpx.Response(200, content=body, headers={"X-RTLForge-Signature": sig})
 
     def check(ch, rtl):
         calls.append(ch)
         return entry(0, 100).verification
 
     monkeypatch.setattr(val, "verify_rtl", check)
-    targets = [val.MinerTarget(i, validator.hotkey_ss58, "http://test") for i in range(2)]
+    targets = [val.MinerTarget(i, k.ss58_address, f"http://test{i}") for i, k in enumerate(keys)]
     with httpx.Client(transport=httpx.MockTransport(handle)) as client:
         for _ in range(2):
             telemetry = validator.run_epoch(epoch=0, seed=SEED, targets=targets, client=client)

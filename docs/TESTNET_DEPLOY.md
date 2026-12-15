@@ -61,11 +61,14 @@ Copy the `rtlforge_owner` coldkey SS58 address and request **≥ 2.5 tTAO** (1.0
 .venv/bin/btcli --network test stake add --netuid <NETUID> --wallet rtlforge_validator --wallet-hotkey default --amount 0.5
 ```
 
+The current miner requires one designated validator and the [sealed protocol](SEALED_ROUNDS.md). The historical vote predates it. Use protected transport for any nonlocal use. This version has only been tested on loopback.
+
 ### Step 5 — Launch Live `btauth/1` Miner & Publish Its Endpoint
 ```bash
 # Terminal 1: Start the Evolutionary Yosys-search miner
 .venv/bin/rtlforge-miner \
   --host 0.0.0.0 --port 8091 \
+  --validator "<VALIDATOR_HOTKEY_SS58>" \
   --solver evolutionary \
   --wallet-name rtlforge_miner --wallet-hotkey default
 

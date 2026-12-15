@@ -44,3 +44,8 @@ asyncio_default_fixture_loop_scope = "function"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+
+# Preserve the exact contributor snapshots measured at 77bbaf6.
+[tool.ruff.lint.per-file-ignores]
+"experiments/diversity/marlin.py" = ["SIM102"]
+"tests/test_diversity_quartz.py" = ["I001"]

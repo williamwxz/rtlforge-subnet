@@ -15,7 +15,7 @@ A validator gives miners the same hardware task, checks their Verilog locally an
 
 The [validator](../rtlforge/validator/validator.py) derives the testnet seed from the metagraph block number and subnet ID. The local runner accepts a seed prefix. The generator hashes the epoch, family and seed to vary the parameters. The public specification includes the seed and task parameters. The archived 80 cases were publicly reproducible. The local validator adds deterministic boundaries and 4,096 fresh validator-only cases shared within each round. Only the public specification goes to miners. Passing the vectors cannot establish equivalence on every input.
 
-The validator signs each HTTP POST to `/solve` using Bittensor 11 `btauth/1`. The [miner](../rtlforge/miner/server.py) checks the signature, receiver, freshness, replay state and authorized validator identity. Nonces live in memory. The [protocol](../rtlforge/protocol.py) defines the public specification and response.
+The validator signs receiver-bound `btauth/1` requests to `/commit` and `/reveal`. The [miner](../rtlforge/miner/server.py) accepts one authorized validator. Each miner signs its commitment and opening. The validator freezes all timely authenticated commitments before asking for any openings. Only exact matches to the round, task, identities, nonce and source advance. There is no plaintext solve fallback. [Sealed rounds](SEALED_ROUNDS.md) details deadlines, local tests and the remaining advantage for prearranged copies.
 
 ## Checks before scoring
 
@@ -48,4 +48,4 @@ The private V2 and recorded testnet round predate these changes. The old score c
 
 The [tests](../tests/) exercise authentication, invalid logic, prohibited constructs, renamed copies, solvers and dashboard execution. The [recorded local round](DEMO_SCRIPT.md) took 2.4023 seconds for four miners. Its selected design spent 357.96 ms in simulation and synthesis. Verification time depends on design and host.
 
-Before recruiting independent operators, test private commitments, general equivalence checks, stronger execution isolation and cross-validator agreement. The [routed comparison](SHIFT_ADD_RESULTS.md) covers one challenge.
+Before recruiting independent operators, test multi-validator coordination and durable replay protection, general equivalence checks, stronger execution isolation and cross-validator agreement. The [routed comparison](SHIFT_ADD_RESULTS.md) covers one challenge.
