@@ -31,11 +31,11 @@ jobs:
             sudo apt-get install -y -qq yosys=0.33-5build2 yosys-abc=0.33-5build2 iverilog=12.0-2build2
             dpkg-query -W yosys iverilog yosys-abc
           fi
-      - if: github.job != 'issue'
+      - if: github.job != 'issue' && github.job != 'control'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           path: round
-          pattern: ${{ github.job == 'judge' && '*' || 'issue' }}
+          pattern: ${{ github.job == 'judge' && '[ioe]*' || 'issue' }}
           merge-multiple: true
       - id: execute
         env:
@@ -43,14 +43,11 @@ jobs:
           OPTIMIZED: ${{ needs.optimized.outputs.address }}
           EVOLUTIONARY: ${{ needs.evolutionary.outputs.address }}
         run: |
-          time .venv/bin/python scripts/distributed.py "$GITHUB_JOB" round
-          if [ "$GITHUB_JOB" = judge ]; then
-            time .venv/bin/python scripts/distributed.py control round/control
-          fi
+          time .venv/bin/python scripts/distributed.py "$GITHUB_JOB" round --batch
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ github.job }}
-          path: ${{ (github.job == 'judge' || github.job == 'issue') && 'round/' || format('round/{0}.json', github.job) }}
+          path: ${{ (github.job == 'judge' || github.job == 'issue' || github.job == 'control') && 'round/' || format('round/{0}.json', github.job) }}
           retention-days: 2
   optimized:
     needs: issue
@@ -66,6 +63,11 @@ jobs:
     steps: *steps
   judge:
     needs: [issue, optimized, evolutionary]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps: *steps
+
+  control:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps: *steps
