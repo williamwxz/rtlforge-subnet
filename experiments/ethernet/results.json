@@ -1,0 +1,503 @@
+{
+  "sim": {
+    "generator_stock": {
+      "rtl": "a1c6cc412ad92446858bfed5556f69a13328331983f0cec98e781bafe20bb640",
+      "trace": "09f6379872c4eb8a9b965a30c9bc889107924bd1c6e5ffab09966fff48ff0496",
+      "frames": 65,
+      "cycles": 1033,
+      "stalls": 0,
+      "errors": 0
+    },
+    "generator_tuned": {
+      "rtl": "0fa8e69e00603b9080444cc16b0afd629e2e62a9c1ed1423adca99007cb98b03",
+      "trace": "09f6379872c4eb8a9b965a30c9bc889107924bd1c6e5ffab09966fff48ff0496",
+      "frames": 65,
+      "cycles": 1033,
+      "stalls": 0,
+      "errors": 0
+    },
+    "generator_search": {
+      "rtl": "62fb7b7c0726b513ffa4cb22f2d9a7d813183726303c0ee1a7c06a980d095ae7",
+      "trace": "09f6379872c4eb8a9b965a30c9bc889107924bd1c6e5ffab09966fff48ff0496",
+      "frames": 65,
+      "cycles": 1033,
+      "stalls": 0,
+      "errors": 0
+    },
+    "checker_stock": {
+      "rtl": "28b8d0c166966da26f4d238aa8264047ffceace5c5ba6434b3f4ac69b1af21f6",
+      "trace": "99c2602a5091e5e45617f5c4931f3d2f59fc061c196bfee8151005f4b1b01988",
+      "frames": 65,
+      "cycles": 5343,
+      "stalls": 1009,
+      "errors": 32
+    },
+    "checker_tuned": {
+      "rtl": "e4a68861287e95774236b05648599f33e10f7b1cf440210cb84bb45240adff37",
+      "trace": "99c2602a5091e5e45617f5c4931f3d2f59fc061c196bfee8151005f4b1b01988",
+      "frames": 65,
+      "cycles": 5343,
+      "stalls": 1009,
+      "errors": 32
+    },
+    "checker_search": {
+      "rtl": "c7a83721097e8e369b52defa8590e9c891ebef4674d474aedaf2ec4514dbe172",
+      "trace": "99c2602a5091e5e45617f5c4931f3d2f59fc061c196bfee8151005f4b1b01988",
+      "frames": 65,
+      "cycles": 5343,
+      "stalls": 1009,
+      "errors": 32
+    }
+  },
+  "proof": {
+    "stock": {
+      "sha256": "5502c8203b0dfc7246c1a2de93e60c199ded3c1d7840b106350d714f72a9a079",
+      "wall_s": 15.119,
+      "matrix_sha256": "e4071c0cbe78380ea3a92ef7c9334d6a51268cf8b9892cedbd6e92ca2c77d0a9"
+    },
+    "tuned": {
+      "sha256": "bf6b28a2c1afa7652250b085efd4179514d72b1a568969ce206c8167f4c7fcef",
+      "wall_s": 0.512,
+      "matrix_sha256": "e4071c0cbe78380ea3a92ef7c9334d6a51268cf8b9892cedbd6e92ca2c77d0a9"
+    },
+    "search": {
+      "sha256": "4d17291cc71c6101fb806b5bcbd29b9b441d2d488cb7143ef19f38658345ef0a",
+      "wall_s": 0.626,
+      "matrix_sha256": "e4071c0cbe78380ea3a92ef7c9334d6a51268cf8b9892cedbd6e92ca2c77d0a9"
+    },
+    "control_0": {
+      "change": "state_in[31-i] -> state_in[i]",
+      "different_rows": 128
+    },
+    "control_1": {
+      "change": "data_in[DATA_WIDTH-1-i] -> data_in[i]",
+      "different_rows": 127
+    },
+    "control_2": {
+      "change": "forward[31-i] -> ~forward[31-i]",
+      "different_rows": 32
+    }
+  },
+  "trace": {
+    "8": {
+      "tuned_s": 0.0011,
+      "search_s": 0.356,
+      "selected": "crc_cse_d3_mut1",
+      "scores": [
+        {
+          "strategy": "crc_cse_d3_mut1",
+          "ppa_cost": 115.2,
+          "gate_count": 72,
+          "logic_depth": 4
+        },
+        {
+          "strategy": "crc_cse_d2_mut1",
+          "ppa_cost": 129.5,
+          "gate_count": 74,
+          "logic_depth": 5
+        },
+        {
+          "strategy": "crc_cse_d2_mut2",
+          "ppa_cost": 116.8,
+          "gate_count": 73,
+          "logic_depth": 4
+        },
+        {
+          "strategy": "crc_cse_d1",
+          "ppa_cost": 129.6,
+          "gate_count": 81,
+          "logic_depth": 4
+        }
+      ]
+    },
+    "16": {
+      "tuned_s": 0.0056,
+      "search_s": 0.4959,
+      "selected": "crc_cse_d3_mut1",
+      "scores": [
+        {
+          "strategy": "crc_cse_d3_mut1",
+          "ppa_cost": 236.25,
+          "gate_count": 135,
+          "logic_depth": 5
+        },
+        {
+          "strategy": "crc_cse_d2_mut1",
+          "ppa_cost": 243.25,
+          "gate_count": 139,
+          "logic_depth": 5
+        },
+        {
+          "strategy": "crc_cse_d2_mut2",
+          "ppa_cost": 239.75,
+          "gate_count": 137,
+          "logic_depth": 5
+        },
+        {
+          "strategy": "crc_cse_d1",
+          "ppa_cost": 273.0,
+          "gate_count": 156,
+          "logic_depth": 5
+        }
+      ]
+    },
+    "24": {
+      "tuned_s": 0.0179,
+      "search_s": 0.6406,
+      "selected": "crc_cse_d3_mut1",
+      "scores": [
+        {
+          "strategy": "crc_cse_d3_mut1",
+          "ppa_cost": 332.5,
+          "gate_count": 190,
+          "logic_depth": 5
+        },
+        {
+          "strategy": "crc_cse_d2_mut1",
+          "ppa_cost": 358.75,
+          "gate_count": 205,
+          "logic_depth": 5
+        },
+        {
+          "strategy": "crc_cse_d2_mut2",
+          "ppa_cost": 358.75,
+          "gate_count": 205,
+          "logic_depth": 5
+        },
+        {
+          "strategy": "crc_cse_d1",
+          "ppa_cost": 416.5,
+          "gate_count": 238,
+          "logic_depth": 5
+        }
+      ]
+    },
+    "32": {
+      "tuned_s": 0.0401,
+      "search_s": 0.9264,
+      "selected": "crc_cse_d3_mut1",
+      "scores": [
+        {
+          "strategy": "crc_cse_d3_mut1",
+          "ppa_cost": 494.0,
+          "gate_count": 260,
+          "logic_depth": 6
+        },
+        {
+          "strategy": "crc_cse_d2_mut1",
+          "ppa_cost": 532.0,
+          "gate_count": 280,
+          "logic_depth": 6
+        },
+        {
+          "strategy": "crc_cse_d2_mut2",
+          "ppa_cost": 533.9,
+          "gate_count": 281,
+          "logic_depth": 6
+        },
+        {
+          "strategy": "crc_cse_d1",
+          "ppa_cost": 606.1,
+          "gate_count": 319,
+          "logic_depth": 6
+        }
+      ]
+    }
+  },
+  "image": "openroad/orfs@sha256:393319309fac5a08e8ebc69fa7d03fe21bbfa1fd4253e70cfbaa732c1ff82d7c",
+  "host_yosys": "Yosys 0.71+post (git sha1 5628c13240f670b97aaaca3d47940c4afb8ff572, Release, AppleClang clang++ 21.0.0.21000401)",
+  "source_commit": "77320a9471d19c7dd383914bc049e02d9f4f1ffb",
+  "period_ns": 1.5,
+  "platform": "nangate45",
+  "frontend": "slang",
+  "inputs_sha256": {
+    "scripts/physical/config.mk": "a370336325f2b67579294b36de288bb072583c5c2c2e79a0365c802bd9f753e9",
+    "scripts/physical/clock.sdc": "427270b77ee2bb41eafccc3b6ca0b51b3a5c239a6173774d8cddff746d1ddba6",
+    "scripts/physical/audit.tcl": "a4e44ba3159316cf22ada6b5e52d1d3fb8fac010d4d2a7361ecd0f9bf1a260aa",
+    "experiments/ethernet/pins.tcl": "9e5469478be10e52d1ff46fdf8f35a7d8aaa96d74426914107db9902a617406d",
+    "experiments/ethernet/generator.v": "409bf33ed8757f51f5f97b643d8e749537eefc19e025ce821cf39a7713a43e95",
+    "experiments/ethernet/checker.v": "797c218050e7571d167708c023242d67fd773c0bb568b2a6b6532ea06f1b93ae"
+  },
+  "runs": {
+    "generator": [
+      {
+        "seed": 42,
+        "design": "stock",
+        "rtl": "a1c6cc412ad92446858bfed5556f69a13328331983f0cec98e781bafe20bb640",
+        "sdc": "d4285e6981e789960716a3c1e8ff5779b3bd2d03ddd6c10d5766a748e414acaa",
+        "pins": "f254a6935c44a66cf20ec57249b85114720140af7198f29dcd2f1f3757165f3f",
+        "spef": "4b98764be7c4d0d45737695b59371c342137114925d6c39b48f69eb874b23da7",
+        "registers": 65,
+        "area_um2": 1831.14,
+        "setup_ns": 0.492356,
+        "hold_ns": 0.107245,
+        "critical_period_ns": 1.007644,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 74,
+        "estimated_mW": 1.949715,
+        "route_wall_s": 73
+      },
+      {
+        "seed": 42,
+        "design": "tuned",
+        "rtl": "0fa8e69e00603b9080444cc16b0afd629e2e62a9c1ed1423adca99007cb98b03",
+        "sdc": "d4285e6981e789960716a3c1e8ff5779b3bd2d03ddd6c10d5766a748e414acaa",
+        "pins": "f254a6935c44a66cf20ec57249b85114720140af7198f29dcd2f1f3757165f3f",
+        "spef": "1399a8b2d5492e01a062c911d7d645001a455bd476fd07b30c439be363055920",
+        "registers": 65,
+        "area_um2": 1663.83,
+        "setup_ns": 0.520915,
+        "hold_ns": 0.107703,
+        "critical_period_ns": 0.979085,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 74,
+        "estimated_mW": 1.816538,
+        "route_wall_s": 61
+      },
+      {
+        "seed": 42,
+        "design": "search",
+        "rtl": "62fb7b7c0726b513ffa4cb22f2d9a7d813183726303c0ee1a7c06a980d095ae7",
+        "sdc": "d4285e6981e789960716a3c1e8ff5779b3bd2d03ddd6c10d5766a748e414acaa",
+        "pins": "f254a6935c44a66cf20ec57249b85114720140af7198f29dcd2f1f3757165f3f",
+        "spef": "c27cc610a6bac7436bc412487eb81d1821e9ad9d456a08a12066940576f7c79f",
+        "registers": 65,
+        "area_um2": 1662.77,
+        "setup_ns": 0.535045,
+        "hold_ns": 0.108438,
+        "critical_period_ns": 0.964955,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 74,
+        "estimated_mW": 1.827752,
+        "route_wall_s": 72
+      },
+      {
+        "seed": 43,
+        "design": "stock",
+        "rtl": "a1c6cc412ad92446858bfed5556f69a13328331983f0cec98e781bafe20bb640",
+        "sdc": "d4285e6981e789960716a3c1e8ff5779b3bd2d03ddd6c10d5766a748e414acaa",
+        "pins": "f254a6935c44a66cf20ec57249b85114720140af7198f29dcd2f1f3757165f3f",
+        "spef": "791f77f6cd25c1dd45ffb759927bf6afecb64e595ec30eb3a62e80e4b4dfda1c",
+        "registers": 65,
+        "area_um2": 1832.74,
+        "setup_ns": 0.494849,
+        "hold_ns": 0.107361,
+        "critical_period_ns": 1.005151,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 74,
+        "estimated_mW": 1.968201,
+        "route_wall_s": 74
+      },
+      {
+        "seed": 43,
+        "design": "tuned",
+        "rtl": "0fa8e69e00603b9080444cc16b0afd629e2e62a9c1ed1423adca99007cb98b03",
+        "sdc": "d4285e6981e789960716a3c1e8ff5779b3bd2d03ddd6c10d5766a748e414acaa",
+        "pins": "f254a6935c44a66cf20ec57249b85114720140af7198f29dcd2f1f3757165f3f",
+        "spef": "0a6cc6666a7fee47da9c4463a0d4831d0867c0c0e2cfa43e086e2cde6ba9f108",
+        "registers": 65,
+        "area_um2": 1660.37,
+        "setup_ns": 0.510216,
+        "hold_ns": 0.107413,
+        "critical_period_ns": 0.989784,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 74,
+        "estimated_mW": 1.819272,
+        "route_wall_s": 60
+      },
+      {
+        "seed": 43,
+        "design": "search",
+        "rtl": "62fb7b7c0726b513ffa4cb22f2d9a7d813183726303c0ee1a7c06a980d095ae7",
+        "sdc": "d4285e6981e789960716a3c1e8ff5779b3bd2d03ddd6c10d5766a748e414acaa",
+        "pins": "f254a6935c44a66cf20ec57249b85114720140af7198f29dcd2f1f3757165f3f",
+        "spef": "66d3be15b13d885d5f98808322cc9f7bd3d9a2f4b509f266581bdc9598a6c99c",
+        "registers": 65,
+        "area_um2": 1657.45,
+        "setup_ns": 0.519084,
+        "hold_ns": 0.107933,
+        "critical_period_ns": 0.980916,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 74,
+        "estimated_mW": 1.81154,
+        "route_wall_s": 60
+      }
+    ],
+    "checker": [
+      {
+        "seed": 42,
+        "design": "stock",
+        "rtl": "28b8d0c166966da26f4d238aa8264047ffceace5c5ba6434b3f4ac69b1af21f6",
+        "sdc": "737441f5fe382eb638af72e99838fe4fd3d002789f1dafe5152549d605e6e11b",
+        "pins": "0fe7e50f33b297440f5a08779f0f9b5e727ff3aac3e1ad3346357e1f0b0b0438",
+        "spef": "756f646c5e0c492a7fc5012e0720bf737ebba5f25014a5e9e503dce57b4dc065",
+        "registers": 96,
+        "area_um2": 1091.66,
+        "setup_ns": 0.613872,
+        "hold_ns": 0.103807,
+        "critical_period_ns": 0.886128,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 98,
+        "estimated_mW": 1.114847,
+        "route_wall_s": 65
+      },
+      {
+        "seed": 42,
+        "design": "tuned",
+        "rtl": "e4a68861287e95774236b05648599f33e10f7b1cf440210cb84bb45240adff37",
+        "sdc": "737441f5fe382eb638af72e99838fe4fd3d002789f1dafe5152549d605e6e11b",
+        "pins": "0fe7e50f33b297440f5a08779f0f9b5e727ff3aac3e1ad3346357e1f0b0b0438",
+        "spef": "95632afda7171038735519117d3aa8bbd68b8baa1adcdff40baa06a4a7b81364",
+        "registers": 96,
+        "area_um2": 1046.71,
+        "setup_ns": 0.614293,
+        "hold_ns": 0.104289,
+        "critical_period_ns": 0.885707,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 99,
+        "estimated_mW": 1.068697,
+        "route_wall_s": 53
+      },
+      {
+        "seed": 42,
+        "design": "search",
+        "rtl": "c7a83721097e8e369b52defa8590e9c891ebef4674d474aedaf2ec4514dbe172",
+        "sdc": "737441f5fe382eb638af72e99838fe4fd3d002789f1dafe5152549d605e6e11b",
+        "pins": "0fe7e50f33b297440f5a08779f0f9b5e727ff3aac3e1ad3346357e1f0b0b0438",
+        "spef": "43672c69170251aa084541c5d1928a64c826c993592fd4db7ddc37fbe3a356eb",
+        "registers": 96,
+        "area_um2": 1049.64,
+        "setup_ns": 0.619241,
+        "hold_ns": 0.103659,
+        "critical_period_ns": 0.880759,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 97,
+        "estimated_mW": 1.06496,
+        "route_wall_s": 56
+      },
+      {
+        "seed": 43,
+        "design": "stock",
+        "rtl": "28b8d0c166966da26f4d238aa8264047ffceace5c5ba6434b3f4ac69b1af21f6",
+        "sdc": "737441f5fe382eb638af72e99838fe4fd3d002789f1dafe5152549d605e6e11b",
+        "pins": "0fe7e50f33b297440f5a08779f0f9b5e727ff3aac3e1ad3346357e1f0b0b0438",
+        "spef": "2825faa784a842f8555c2a3c05b9377e959ede7622bbcab671416dd0c71ca202",
+        "registers": 96,
+        "area_um2": 1090.33,
+        "setup_ns": 0.541278,
+        "hold_ns": 0.103221,
+        "critical_period_ns": 0.958722,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 99,
+        "estimated_mW": 1.117012,
+        "route_wall_s": 66
+      },
+      {
+        "seed": 43,
+        "design": "tuned",
+        "rtl": "e4a68861287e95774236b05648599f33e10f7b1cf440210cb84bb45240adff37",
+        "sdc": "737441f5fe382eb638af72e99838fe4fd3d002789f1dafe5152549d605e6e11b",
+        "pins": "0fe7e50f33b297440f5a08779f0f9b5e727ff3aac3e1ad3346357e1f0b0b0438",
+        "spef": "5da92cdb2d0eb67ab6538073aed48c9f6872b30a7807e7fa79d2de26b6c5c0bb",
+        "registers": 96,
+        "area_um2": 1046.44,
+        "setup_ns": 0.613927,
+        "hold_ns": 0.102825,
+        "critical_period_ns": 0.886073,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 99,
+        "estimated_mW": 1.064513,
+        "route_wall_s": 54
+      },
+      {
+        "seed": 43,
+        "design": "search",
+        "rtl": "c7a83721097e8e369b52defa8590e9c891ebef4674d474aedaf2ec4514dbe172",
+        "sdc": "737441f5fe382eb638af72e99838fe4fd3d002789f1dafe5152549d605e6e11b",
+        "pins": "0fe7e50f33b297440f5a08779f0f9b5e727ff3aac3e1ad3346357e1f0b0b0438",
+        "spef": "65899c932ea65c91b72ff13ae3ae2a486527a4c61ccb6f795ffced999ab6491e",
+        "registers": 96,
+        "area_um2": 1051.23,
+        "setup_ns": 0.611356,
+        "hold_ns": 0.103387,
+        "critical_period_ns": 0.888644,
+        "setup_violations": 0,
+        "hold_violations": 0,
+        "slew": 0,
+        "cap": 0,
+        "drc": 0,
+        "antenna_nets": 0,
+        "unconstrained_endpoints": 0,
+        "unannotated_drivers": 99,
+        "estimated_mW": 1.067535,
+        "route_wall_s": 55
+      }
+    ]
+  }
+}

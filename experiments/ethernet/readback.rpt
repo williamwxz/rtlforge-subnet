@@ -1,0 +1,227 @@
+generator 42 stock
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 74 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: data[7] (input port clocked by clk)
+Endpoint: dut.crc_state[0]$_SDFFE_PP1P_
+0.492356   slack (MET)
+Startpoint: dut.output_fcs[11]$_DFFE_PP_
+Endpoint: dut.output_fcs[11]$_DFFE_PP_
+0.107245   slack (MET)
+Total                1.096113e-03 8.133792e-04 4.022303e-05 1.949715e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1831.14,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+generator 42 tuned
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 74 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: data[13] (input port clocked by clk)
+Endpoint: dut.output_fcs[19]$_DFFE_PP_
+0.520915   slack (MET)
+Startpoint: dut.output_fcs[3]$_DFFE_PP_
+Endpoint: dut.output_fcs[3]$_DFFE_PP_
+0.107703   slack (MET)
+Total                1.032615e-03 7.475372e-04 3.638546e-05 1.816538e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1663.83,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+generator 42 search
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 74 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: data[5] (input port clocked by clk)
+Endpoint: dut.crc_state[15]$_SDFFE_PP1P_
+0.535045   slack (MET)
+Startpoint: dut.output_fcs[2]$_DFFE_PP_
+Endpoint: dut.output_fcs[2]$_DFFE_PP_
+0.108438   slack (MET)
+Total                1.040994e-03 7.501683e-04 3.658957e-05 1.827752e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1662.77,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+generator 43 stock
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 74 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: data[7] (input port clocked by clk)
+Endpoint: dut.output_fcs[7]$_DFFE_PP_
+0.494849   slack (MET)
+Startpoint: dut.output_fcs[24]$_DFFE_PP_
+Endpoint: dut.output_fcs[24]$_DFFE_PP_
+0.107361   slack (MET)
+Total                1.102633e-03 8.252512e-04 4.031642e-05 1.968201e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1832.74,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+generator 43 tuned
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 74 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: data[3] (input port clocked by clk)
+Endpoint: dut.output_fcs[2]$_DFFE_PP_
+0.510216   slack (MET)
+Startpoint: dut.output_fcs[30]$_DFFE_PP_
+Endpoint: dut.output_fcs[30]$_DFFE_PP_
+0.107413   slack (MET)
+Total                1.032052e-03 7.510060e-04 3.621408e-05 1.819272e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1660.37,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+generator 43 search
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 74 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: data[14] (input port clocked by clk)
+Endpoint: dut.output_fcs[28]$_DFFE_PP_
+0.519084   slack (MET)
+Startpoint: dut.output_fcs[2]$_DFFE_PP_
+Endpoint: dut.output_fcs[2]$_DFFE_PP_
+0.107933   slack (MET)
+Total                1.032436e-03 7.427842e-04 3.631997e-05 1.811540e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1657.45,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+checker 42 stock
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 98 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: valid (input port clocked by clk)
+Endpoint: dut.crc_state[13]$_SDFFE_PP1P_
+0.613872   slack (MET)
+Startpoint: dut.s_axis_tvalid_d3$_SDFFE_PP0P_
+Endpoint: dut.state_reg[1]$_DFF_P_
+0.103807   slack (MET)
+Total                7.204905e-04 3.718631e-04 2.249325e-05 1.114847e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1091.66,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+checker 42 tuned
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 99 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: valid (input port clocked by clk)
+Endpoint: dut.crc_state[2]$_SDFFE_PP1P_
+0.614293   slack (MET)
+Startpoint: dut.temp_m_axis_tvalid_reg$_SDFFE_PP0P_
+Endpoint: dut.m_axis_tready_int_reg$_SDFF_PP0_
+0.104289   slack (MET)
+Total                7.009227e-04 3.465944e-04 2.117967e-05 1.068697e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1046.71,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+checker 42 search
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 97 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: valid (input port clocked by clk)
+Endpoint: dut.crc_state[28]$_SDFFE_PP1P_
+0.619241   slack (MET)
+Startpoint: dut.temp_m_axis_tvalid_reg$_SDFFE_PP0P_
+Endpoint: dut.m_axis_tready_int_reg$_SDFF_PP0_
+0.103659   slack (MET)
+Total                6.959948e-04 3.475751e-04 2.139007e-05 1.064960e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1049.64,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+checker 43 stock
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 99 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: valid (input port clocked by clk)
+Endpoint: dut.crc_state[16]$_SDFFE_PP1P_
+0.541278   slack (MET)
+Startpoint: dut.temp_m_axis_tvalid_reg$_SDFFE_PP0P_
+Endpoint: dut.m_axis_tready_int_reg$_SDFF_PP0_
+0.103221   slack (MET)
+Total                7.227698e-04 3.718557e-04 2.238613e-05 1.117012e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1090.33,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+checker 43 tuned
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 99 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: valid (input port clocked by clk)
+Endpoint: dut.crc_state[3]$_SDFFE_PP1P_
+0.613927   slack (MET)
+Startpoint: dut.temp_m_axis_tvalid_reg$_SDFFE_PP0P_
+Endpoint: dut.m_axis_tready_int_reg$_SDFF_PP0_
+0.102825   slack (MET)
+Total                6.997232e-04 3.436239e-04 2.116532e-05 1.064513e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1046.44,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,
+
+checker 43 search
+OpenROAD 26Q4-3723-ge545fa7c8a
+Found 99 unannotated drivers.
+Found 0 partially unannotated drivers.
+check_setup_ok 1
+Startpoint: valid (input port clocked by clk)
+Endpoint: dut.crc_state[28]$_SDFFE_PP1P_
+0.611356   slack (MET)
+Startpoint: dut.s_axis_tvalid_d3$_SDFFE_PP0P_
+Endpoint: dut.state_reg[1]$_DFF_P_
+0.103387   slack (MET)
+Total                7.005687e-04 3.455718e-04 2.139500e-05 1.067535e-03 100.0%
+"finish__timing__drv__setup_violation_count": 0,
+"finish__timing__drv__hold_violation_count": 0,
+"finish__design__instance__area__stdcell": 1051.23,
+"detailedroute__route__drc_errors": 0,
+"detailedroute__antenna__violating__nets": 0,
+"detailedroute__antenna__violating__nets": 0,

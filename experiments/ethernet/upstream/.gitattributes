@@ -1,0 +1,2 @@
+# Preserve the exact upstream bytes, including line endings and existing spaces.
+*.v -text whitespace=-blank-at-eol
