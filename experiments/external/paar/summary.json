@@ -1,0 +1,138 @@
+{
+  "build": {
+    "cpu": 1.2832039999999998,
+    "library_sha256": "34e3f71457939b4d54f8a813d28a17659c706516ae5d839efc51cee90f95427b",
+    "wall": 1.2632551668211818
+  },
+  "paired": {
+    "blossom": {
+      "loss": 19,
+      "tie": 3,
+      "win": 6
+    },
+    "e0": {
+      "loss": 10,
+      "tie": 2,
+      "win": 16
+    },
+    "greedy": {
+      "loss": 16,
+      "tie": 1,
+      "win": 11
+    },
+    "marlin": {
+      "loss": 18,
+      "tie": 7,
+      "win": 3
+    },
+    "opt": {
+      "loss": 9,
+      "tie": 3,
+      "win": 16
+    },
+    "portfolio": {
+      "loss": 23,
+      "tie": 4,
+      "win": 1
+    }
+  },
+  "portfolio": 0.6473605432371026,
+  "round_cpu": 54.76859000000001,
+  "round_wall": 29.85779720824212,
+  "rounds": 28,
+  "slots": 196,
+  "stats": {
+    "blossom": {
+      "improved": 27,
+      "max_solve_cpu": 0.01076000000000002,
+      "mean_ratio": 0.6654881742495756,
+      "mean_weight": 0.2825303812562288,
+      "offered": 28,
+      "opened": 28,
+      "pass": 28,
+      "raw": 0.9468464072559107,
+      "slots": 28,
+      "solve_cpu": 0.10065200000000005,
+      "worker_cpu": 3.6186279999999997
+    },
+    "e0": {
+      "improved": 25,
+      "max_solve_cpu": 0.003512000000000015,
+      "mean_ratio": 0.7034614886671415,
+      "mean_weight": 0.0333236198304931,
+      "offered": 28,
+      "opened": 28,
+      "pass": 28,
+      "raw": 0.14586567766556732,
+      "slots": 28,
+      "solve_cpu": 0.03643699999999994,
+      "worker_cpu": 7.793511000000001
+    },
+    "greedy": {
+      "improved": 27,
+      "max_solve_cpu": 0.0030709999999999904,
+      "mean_ratio": 0.6803044149692147,
+      "mean_weight": 0.10038564649347011,
+      "offered": 28,
+      "opened": 28,
+      "pass": 28,
+      "raw": 0.39741676084690536,
+      "slots": 28,
+      "solve_cpu": 0.03994499999999997,
+      "worker_cpu": 3.5067070000000005
+    },
+    "invalid": {
+      "failed_simulation": 28,
+      "improved": 0,
+      "max_solve_cpu": 5.0000000000050004e-06,
+      "mean_ratio": 1.0,
+      "mean_weight": 0.0,
+      "offered": 28,
+      "opened": 28,
+      "raw": 0.0,
+      "slots": 28,
+      "solve_cpu": 8.400000000001462e-05,
+      "worker_cpu": 2.363202
+    },
+    "marlin": {
+      "improved": 28,
+      "max_solve_cpu": 0.015694,
+      "mean_ratio": 0.6595504980786356,
+      "mean_weight": 0.3960381363563066,
+      "offered": 28,
+      "opened": 28,
+      "pass": 28,
+      "raw": 1.4919113247413909,
+      "slots": 28,
+      "solve_cpu": 0.13940800000000003,
+      "worker_cpu": 2.5539229999999997
+    },
+    "opt": {
+      "improved": 27,
+      "max_solve_cpu": 0.003182000000000018,
+      "mean_ratio": 0.6920297501851966,
+      "mean_weight": 0.06875405506563527,
+      "offered": 28,
+      "opened": 28,
+      "pass": 28,
+      "raw": 0.10229840846321196,
+      "slots": 28,
+      "solve_cpu": 0.03308000000000022,
+      "worker_cpu": 7.7678910000000005
+    },
+    "paar": {
+      "improved": 27,
+      "max_solve_cpu": 0.002032000000000006,
+      "mean_ratio": 0.6832104273711891,
+      "mean_weight": 0.11896816099786613,
+      "offered": 28,
+      "opened": 28,
+      "pass": 28,
+      "raw": 0.312148654465772,
+      "slots": 28,
+      "solve_cpu": 0.02492999999999998,
+      "worker_cpu": 2.45105
+    }
+  },
+  "union": 0.6461516457516093
+}
