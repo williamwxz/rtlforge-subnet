@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RTLForge · Circuit replay</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#151e36;--muted:#54627a;--line:#dce2ec;--blue:#3f47df;--pale:#edf0ff;--green:#00745b;--mono:ui-monospace,Menlo,monospace}
+body{margin:0;color:var(--ink);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f5f7fc}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1120px,92%);margin:auto}
+nav,.line,.brand,.row,.choice,.actions,.tabs,.step,footer{display:flex;align-items:center;gap:12px}
+nav,.line,footer{justify-content:space-between}
+nav{height:72px}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:800;gap:9px}
+button,input{cursor:pointer;font:inherit;accent-color:var(--blue)}
+button,a{color:var(--blue);font-weight:600}
+button{padding:0;border:0;background:none;border-radius:9px}
+button:hover,a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #ea7900;outline-offset:3px}
+button:disabled,input:disabled{cursor:default}
+button:disabled{opacity:.56;text-decoration:none}
+.proof{background:var(--pale);padding:9px 14px}
+nav button,footer,.muted,.sub,small{font-size:14px}
+.muted,.sub,footer,small{color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.12;letter-spacing:-.045em;margin:32px 0 9px}
+h2{font-size:22px;letter-spacing:-.035em}
+h3{font-size:18px;letter-spacing:-.02em}
+.lead{font-size:17px;color:var(--muted)}
+.tabs{margin:24px 0 18px;gap:9px;flex-wrap:wrap}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 18px;color:var(--muted);border:1px solid var(--line);background:white;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.tabs svg{width:21px;height:21px}
+.grid{display:grid;grid-template-columns:1.32fr 1fr;gap:20px}
+.card,.hero{border-radius:20px;box-shadow:0 4px 12px #17285405}
+.card{background:white;border:1px solid var(--line);padding:23px 26px}
+.hero{background:radial-gradient(ellipse at 65% 60%,#303372,transparent 62%),#101733;color:white;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column}
+.hero:before{content:'';position:absolute;inset:0;background:radial-gradient(#9ba8ff42 1px,transparent 1px) 0 0/18px 18px;z-index:-2;mask-image:linear-gradient(transparent,black 45%)}
+.copy{padding:25px 28px 0}
+.kicker{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1.35px;color:#aabaff}
+.hero h2{font-size:30px;margin:5px 0}
+.hero p{color:#d2daf5;max-width:460px;font-size:15px}
+#art{margin:auto 0;display:grid;align-content:center;min-height:187px}
+#art svg{width:100%;display:block}
+.stats{display:flex;align-items:center;border-top:1px solid #ffffff26;padding:16px 26px;background:#080e2499;gap:22px}
+.stats div{flex:auto}
+.stats small{display:block;color:#c7ceed;font-size:13px}
+.stats strong{font-size:23px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stats button,.hero button{font-size:14px;color:white;text-decoration:underline;text-underline-offset:4px}
+#miners{display:flex;flex-direction:column}
+#miners .sub{margin:4px 0 10px}
+.choice{padding:12px 0;cursor:pointer;border-bottom:1px solid #e8ebf3;gap:14px}
+.choice:last-child{border:0}
+.choice:hover strong{color:var(--blue)}
+.choice small{display:block;font-size:13px}
+input{height:20px;width:20px;margin:0 0 0 auto}
+.icon{height:38px;width:38px;flex-shrink:0;border-radius:11px;display:grid;place-items:center;background:var(--bg);color:var(--fg)}
+.icon svg{height:23px;width:23px}
+#start{width:100%;margin-top:auto;padding:14px;background:var(--blue);color:white;font-size:17px;border-radius:12px}
+#start:hover{background:#343acd;text-decoration:none}
+#choices{margin-bottom:12px}
+#mode{font:600 12px var(--mono);color:var(--blue);background:var(--pale);padding:6px 9px;border-radius:6px}
+#mode.alt{color:#894200;background:#fff0d5}
+#track{margin:20px 0;padding:18px 25px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{color:var(--muted);font-weight:600;gap:9px;text-align:left}
+.step:after{content:'';height:2px;background:#e1e5ef;flex:auto;margin:0 8px}
+.step:last-child:after{display:none}
+.step span{font:600 14px var(--mono);border-radius:50%;background:#edf0f6;display:grid;place-items:center;width:30px;height:30px}
+.step.done{color:var(--green)}
+.done span,.step.done:after{background:#d8f8ec}
+.active span{color:white;background:var(--blue)}
+#status{margin-top:10px;color:var(--muted);font-size:15px}
+#results{margin-bottom:20px}
+#summary{margin:6px 0 16px;color:var(--muted)}
+.row{width:100%;color:var(--ink);border-top:1px solid var(--line);padding:15px 0;border-radius:0;text-align:left;display:grid;grid-template-columns:1.6fr .8fr .7fr .8fr 1.3fr .55fr;font-variant-numeric:tabular-nums}
+.row:hover{background:#f6f7ff;text-decoration:none}
+.row small{display:block;font-weight:400;font-size:13px}
+.row b{color:var(--blue);font-size:14px;text-align:right}
+.labels{font-size:13px;color:var(--muted);padding:9px 0}
+.bar{height:7px;margin-top:5px;background:#eceffa;border-radius:4px;overflow:hidden}
+.bar div{height:100%;background:var(--blue)}
+#archive{background:#edf1fc;border:1px solid #dbe1f4;border-radius:15px;padding:19px 24px;gap:16px}
+#archive p{font-size:15px;margin-top:4px}
+#archive button{flex-shrink:0}
+footer{padding:22px 0 32px}
+dialog{border:0;padding:0;color:var(--ink);border-radius:18px;max-width:min(92%,770px);width:100%;max-height:88dvh}
+dialog::backdrop{background:#090f29aa}
+dialog .line{position:sticky;top:0;background:white;padding:18px 24px;border-bottom:1px solid var(--line)}
+#detail{padding:20px 24px;overflow-wrap:anywhere}
+#detail p,#detail h3{margin-bottom:12px}
+#detail h3{margin-top:16px}
+pre{background:var(--ink);color:#eef2ff;padding:15px;max-height:42vh;overflow:auto;border-radius:10px;font:14px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+summary{font-weight:600;cursor:pointer;color:var(--blue);padding:10px 0}
+@keyframes flow{to{stroke-dashoffset:-200}}
+.running .signal{animation:flow 1.1s linear infinite}
+@media(prefers-reduced-motion:reduce){.running .signal{animation:none}}
+@media(max-width:900px){
+.grid{grid-template-columns:1fr 1fr;gap:12px}
+.card,.copy{padding:18px}
+.stats{padding:15px;gap:12px}
+.stats strong{font-size:20px}
+.tabs button{padding:10px}
+.row{grid-template-columns:1.4fr .8fr .7fr .8fr 1.2fr .7fr}
+}
+@media(max-width:740px){
+nav{height:60px}.brand{font-size:20px}.brand svg{width:28px}
+.actions{gap:8px}.proof{font-size:13px;padding:8px}
+.actions button:first-child{font-size:13px}
+h1{margin-top:23px}.lead{font-size:15px}
+.tabs,.grid{display:grid;grid-template-columns:1fr}
+.tabs{grid-template-columns:1fr 1fr;gap:6px;margin:17px 0 12px}
+.tabs button{font-size:14px;padding:9px 4px;gap:5px}
+.hero h2{font-size:24px}
+#art{min-height:0}.copy{padding-bottom:0}
+.stats{padding:13px 16px}.stats strong{font-size:18px}.stats small{font-size:12px}
+.stats button{font-size:13px}
+#track{padding:15px;margin:12px 0}
+.step{flex-direction:column;font-size:13px;gap:5px}
+.step:after,.labels{display:none}
+.row:not(.labels){grid-template-columns:repeat(3,1fr);font-size:14px;gap:10px}
+.row strong{grid-column:span 2}.share{grid-area:1/3}.row b{text-align:left}
+.cell:before{content:attr(data-label);font-size:12px;color:var(--muted);display:block;font-weight:400}
+#archive,footer{align-items:start;flex-direction:column}
+#detail,dialog .line{padding:16px}
+}
+</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#4249df"/><path d="M8 11l10-5 10 5-10 5zM8 17l10 5 10-5M8 23l10 5 10-5" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg>RTLForge</div>
+<div class="actions"><button onclick="guide()">Guide</button><button class="proof" onclick="proof()">Testnet 723 ↗</button></div>
+</nav></header>
+<main>
+<h1>Replay a circuit race</h1>
+<p class="lead">Pick a chip task. See which miner can reduce circuit cost while passing the same tests.</p>
+<div class="tabs" role="group" aria-label="Choose a circuit" id="tabs"></div>
+<div class="grid">
+<section class="hero">
+<div class="copy">
+<div class="kicker" id="tag"></div>
+<h2 id="name"></h2><p id="purpose"></p>
+</div>
+<div id="art" aria-hidden="true"></div>
+<div class="stats" id="stats"></div>
+</section>
+<section class="card" id="miners">
+<div class="line"><h2>Local miners</h2><span id="mode"></span></div>
+<p class="sub">Choose who competes. Each miner proposes one design.</p>
+<div id="choices"></div>
+<button id="start" onclick="play()"></button>
+</section>
+</div>
+<section id="track" class="card">
+<div class="steps" id="steps"></div>
+<p id="status" role="status"></p>
+</section>
+<section class="card" id="results" aria-labelledby="outcome" tabindex="-1" hidden>
+<div class="line"><h2 id="outcome"></h2><button onclick="rules()">Scoring guide</button></div>
+<p id="summary"></p>
+<div class="row labels"><span>Local design</span><span>Gates</span><span>Depth</span><span>Cost</span><span>Vote weight</span></div>
+<div id="table"></div>
+</section>
+<aside id="archive" class="line">
+<div><strong>Recorded separately · Bittensor Testnet 723</strong>
+<p>15 Dec 2026 UTC · Two registered miners ran the FIR task. UID 2 earned the full vote after cutting proxy cost by 40.45%.</p></div>
+<button onclick="proof()">Inspect vote ↗</button>
+</aside>
+<footer><span>Offline replay · One operator · No tokens paid by this demo</span><button onclick="sources()">Evidence &amp; how to contribute ↗</button></footer>
+</main>
+<dialog aria-labelledby="title"><div class="line"><h2 id="title"></h2><button onclick="this.closest('dialog').close()">Close ×</button></div><div id="detail"></div></dialog>
+<script type="application/json" id="evidence">{{EVIDENCE}}</script>
+<script>
+const $=id=>document.getElementById(id);
+const rounds=JSON.parse($('evidence').textContent);
+const circuits=[
+ ['FIR filter','Signal processing','Clean up a signal','Combine seven readings into one filtered value. Can a miner reuse the math for matching pairs?','FIR','M2 12h4l3-9 5 18 3-9h5'],
+ ['Motor control','Robotics','Steady a motor','Turn current, past and accumulated errors into one control signal while keeping it within safe numeric limits.','PID','M3 18a10 10 0 1 1 18 0H3M12 14l5-6'],
+ ['Multiply-add','Edge AI','Combine seven products','Multiply seven pairs of numbers and add a bias. Watch what happens when a miner always answers zero.','MAC','M4 5l7 7m-7 0 7-7m2 12h9m-4.5-4.5v9'],
+ ['Checksum','Data integrity','Detect data errors','Update a 16-bit checksum as new data arrives. Reusing shared logic can shorten the chain of calculations.','CRC','M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6']
+];
+const miners=[
+ ['Search','Tries several ways to build the circuit','#ebedff','#454cd8','M3 18l6-8 4 4 8-10m-7 0h7v7'],
+ ['Optimizer','Applies a purpose-built shortcut','#def6ef','#007663','M3 7h6m4 0h8M3 17h10m4 0h4M9 4h4v6H9zM13 14h4v6h-4z'],
+ ['Baseline','Submits the reference design','#ecf0f6','#475775','M5 3h10l4 4v14H5zM9 11h6m-6 5h6'],
+ ['Copy','Renames the optimizer’s design','#fff1d8','#a35600','M9 9h12v12H9zM5 15H3V3h12v2'],
+ ['Zero output','Ignores every input','#ffe8eb','#a63147','M12 3L2 21h20zM12 10v5m0 3v.1']
+];
+const phases=['Commit','Reveal','Check','Score'];
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+const icon=path=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+let index=0, data, mask=15, timer, finished=false;
+const miner=i=>miners[i===3 && data.control==='hardcoded_zero'?4:i];
+const active=()=>data.rows.filter(r=>mask & 1<<r.uid);
+function art(label){
+ let traces='',pins='';
+ for(let i=0;i<13;i++){
+   const y=10+i*16, mid=110+(6-Math.abs(i-6))*13, end=58+8*i;
+   traces+=`<path d="M-4 ${y} H${mid-54} l32 ${end-y} H255" stroke="${i%3?'#5257a1':'#898bff'}"/>
+    <circle cx="${mid-22}" cy="${end}" r="2.7" fill="${i%3?'#8c93ec':'#ffcf76'}"/>
+    <path class="signal" d="M-4 ${y} H${mid-54} l32 ${end-y} H255" stroke="${i%2?'#b7c5ff':'#ffd887'}" stroke-width="2" stroke-dasharray="12 188" stroke-dashoffset="${i*63}"/>`;
+   pins+=`<rect x="${246+i*9}" y="26" width="5" height="12" rx="2" fill="#babfff"/>`;
+ }
+ return `<svg viewBox="0 0 600 212" fill="none">
+ <defs><linearGradient id="rim" x2=".9" y2="1"><stop stop-color="#dae4ff"/><stop offset=".43" stop-color="#817aff"/><stop offset="1" stop-color="#373e88"/></linearGradient>
+ <linearGradient id="core" x2=".4" y2="1"><stop stop-color="#675cef"/><stop offset="1" stop-color="#252460"/></linearGradient>
+ <g id="wires">${traces}</g><g id="pins">${pins}</g></defs>
+ <use href="#wires"/><use href="#wires" transform="translate(600 212) rotate(180)"/>
+ ${[0,90,180,270].map(d=>`<use href="#pins" transform="rotate(${d} 300 106)"/>`).join('')}
+ <rect x="229" y="35" width="142" height="142" rx="19" fill="#111839" stroke="url(#rim)" stroke-width="4"/>
+ <rect x="238" y="44" width="124" height="124" rx="13" fill="url(#core)" stroke="#9297f8"/>
+ <circle cx="250" cy="56" r="3" fill="#ffda8a"/>
+ <g transform="translate(278 70) scale(1.8)" stroke="#ffe196" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="${circuits[index][5]}"/></g>
+ <text x="300" y="144" text-anchor="middle" font-family="monospace" font-size="24" font-weight="bold" fill="white" letter-spacing="3">${label}</text></svg>`;
+}
+function select(i){
+ index=i; data=rounds[i];
+ [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ const [,tag,name,purpose,label]=circuits[i];
+ $('tag').textContent=tag+'  /  '+label;
+ $('name').textContent=name;
+ $('purpose').textContent=purpose;
+ $('art').innerHTML=art(label);
+ $('choices').innerHTML=data.rows.map(({uid})=>{
+   const [title,why,bg,fg,path]=miner(uid);
+   return `<label class="choice"><span class="icon" style="--bg:${bg};--fg:${fg}">${icon(path)}</span><span><strong>${title}</strong><small>${why}</small></span><input type="checkbox" aria-label="${title}" onchange="reset()" ${mask&1<<uid?'checked':''}></label>`
+ }).join('');
+ reset();
+}
+function reset(){
+ clearTimeout(timer); finished=false;
+ document.body.classList.remove('running');
+ mask=[...document.querySelectorAll('input')].reduce((n,b,i)=>b.checked?n|(1<<i):n,0);
+ $('mode').textContent=mask===15?'Recorded':'What-if';
+ $('mode').className=mask===15?'':'alt';
+ $('results').hidden=true;
+ $('start').disabled=!mask;
+ $('start').textContent=mask?'▶   '+(mask===15?'Start replay':'Replay what-if')+'  ·  '+active().length+(active().length===1?' miner':' miners'):'Select a miner';
+ $('stats').innerHTML=`<div><small>Reference gates</small><strong>${fmt(data.rows[2].check.gate_count)}</strong></div><div><small>Test inputs</small><strong>${fmt(data.samples)}</strong></div><button onclick="spec()">View spec ↗</button>`;
+ progress(-1);
+ $('status').textContent=mask===15?'Four signed entries from a local run. Replay offline at an illustrative pace.':mask?'What-if · Rescore selected entries using the recorded checks. No new tests or chain calls.':'Select at least one miner to replay this task.';
+}
+function progress(n){
+ $('steps').innerHTML=phases.map((p,i)=>`<button onclick="explain(${i})" class="step ${i<n?'done':i===n?'active':''}"><span>${i<n?'✓':i+1}</span>${p}</button>`).join('');
+}
+function messages(){
+ const passed=active().filter(r=>r.check.passed).length;
+ return [
+  'Signed commitments locked before the validator requested any code.',
+  'Each opening matched its signed commitment, including the exact design and private nonce.',
+  `${passed} of ${active().length} passed both source and mapped checks on ${fmt(data.samples)} inputs.${passed<active().length?' Zero output failed source simulation.':''}`,
+  'Only passing designs that beat the reference can earn weight. Matching circuits share credit.'
+ ];
+}
+function play(){
+ reset();
+ if(!mask)return;
+ document.body.classList.add('running');
+ $('start').textContent='Replaying…';
+ $('start').disabled=true;
+ const quick=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!quick) $('track').scrollIntoView({block:'nearest',behavior:'smooth'});
+ let n=0;
+ function advance(){
+   progress(n);
+   if(n===4){finish();return}
+   $('status').textContent=phases[n]+' · '+messages()[n++];
+   timer=setTimeout(advance,quick?20:1150);
+ }
+ advance();
+}
+function finish(){
+ finished=true;
+ document.body.classList.remove('running');
+ $('start').disabled=false;
+ $('start').textContent='↻   Replay again';
+ const scores=data.scores[mask], rows=active().sort((a,b)=>scores[b.uid][1]-scores[a.uid][1]);
+ const best=rows[0], won=scores[best.uid][1]>0;
+ const saving=won?100*(1-best.check.ppa_cost/data.reference):0;
+ const split=rows.some(r=>r.uid===3&&r.check.passed)&&Boolean(mask&2);
+ $('outcome').textContent=(mask===15?'Local result':'What-if')+' · '+(won?saving.toFixed(2)+'% lower proxy cost':'No winner');
+ $('summary').textContent=won?`${miner(best.uid)[0]} cut cost from ${fmt(data.reference)} to ${fmt(best.check.ppa_cost)}.${split?' Optimizer and Copy share one circuit’s credit.':''} ${index===0&&best.uid===0&&(mask&2)?'Search uses more gates than Optimizer but has fewer logic levels.':''} Select a row to inspect the design.`:'No selected design passed and improved on the reference. All weights stay at zero.';
+ $('status').textContent=messages()[2]+' '+(mask===15?'Recorded locally.':'Hypothetical lineup.')+' No vote sent.';
+ $('table').innerHTML=rows.map(({uid,check:v})=>`<button class="row" onclick="inspect(${uid})"><strong>${miner(uid)[0]}<small>Local ${uid} · ${v.passed?'Passed':'Failed'}</small></strong>${[v.gate_count,v.logic_depth,v.ppa_cost].map((x,i)=>`<span class="cell" data-label="${['Gates','Depth','Cost'][i]}">${x==null?'—':fmt(x)}</span>`).join('')}<span class="share cell" data-label="Weight">${fmt(scores[uid][1]*100)}%<div class="bar"><div style="width:${scores[uid][1]*100}%"></div></div></span><b>Inspect ↗</b></button>`).join('');
+ $('results').hidden=false;
+ if(!document.querySelector('dialog').open && document.activeElement===document.body) $('results').focus({preventScroll:true});
+ if(!document.querySelector('dialog').open) $('track').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+function show(title,html){
+ $('title').textContent=title;
+ $('detail').innerHTML=html;
+ const d=document.querySelector('dialog');
+ if(!d.open)d.showModal();
+ d.scrollTop=0;
+ d.querySelector('button').focus();
+}
+function spec(){
+ show(circuits[index][0]+' · challenge',`<p>${data.spec.challenge_id} · Epoch 0</p><p>Public seed <code>${data.spec.seed}</code></p><pre id="spec"></pre><details><summary>Reference Verilog</summary><pre id="base"></pre></details>`);
+ $('spec').textContent=data.spec.specification;
+ $('base').textContent=data.rows[2].rtl;
+}
+function inspect(i){
+ if(!finished||!(mask&1<<i))return;
+ const row=data.rows[i],v=row.check,[raw,weight]=data.scores[mask][i];
+ const same=active().filter(r=>r.uid!==i && v.structural_hash && r.check.structural_hash===v.structural_hash);
+ show(miner(i)[0]+' · local '+i,`<p>${mask===15?'Recorded round':'What-if'} · Raw score ${raw.toFixed(6)} · Weight ${fmt(weight*100)}%</p>
+ ${i===3&&v.passed?'<p>Copy had access to the optimizer’s design before committing. It remains available as a recorded entry even if you remove Optimizer.</p>':''}
+ <h3>Signed and opened</h3><p>The local validator accepted the signature, froze the commitments and matched the reveal. This page displays the recorded outcome.</p>
+ <details><summary>Commitment digest</summary><code>${row.commit}</code></details>
+ ${v.passed?`<h3>Passed both checks</h3><p>Source Verilog and the measured circuit each matched the expected answers on ${fmt(data.samples)} inputs. These include 4,096 private cases plus boundary checks. Sampling can miss bugs.</p>
+ <p>${fmt(v.gate_count)} gates × (1 + 0.15 × ${v.logic_depth} levels) = <strong>${fmt(v.ppa_cost)}</strong>. ${weight?'This beats':'This matches'} the reference cost of ${fmt(data.reference)}. ${same.length?'Same mapped fingerprint as '+miner(same[0].uid)[0]+'. The two split credit evenly.':''}</p>
+ <details><summary>Mapped fingerprint</summary><code>${v.structural_hash}</code></details>`:'<h3>Failed source simulation</h3><p>A constant zero missed an expected answer. Checking stopped before mapping. No cost or credit was assigned.</p>'}
+ <h3>Submitted Verilog</h3><pre id="rtl" tabindex="0"></pre><details><summary>Compare reference</summary><pre id="base"></pre></details>`);
+ $('rtl').textContent=row.rtl;
+ $('base').textContent=data.rows[2].rtl;
+}
+function explain(i){
+ if(i===3)return rules();
+ show(phases[i],'<p>'+[
+ 'Each miner signs a commitment binding its identity, round, task, exact code and a random secret. The validator closes this phase before anyone is asked to show a design.',
+ 'Each miner reveals its code and secret. The validator checks the signer and the sealed digest. Late or mismatched entries earn nothing. Miners who coordinated beforehand can still submit copies.',
+ 'The validator compares the source and the exact mapped circuit with trusted answers. The measured graph supplies the gate count, longest logic path and fingerprint. Sampling can miss errors.'][i]+'</p><p>All four entries committed and opened in this local recording. Changing the lineup only recalculates the score.</p>');
+}
+function rules(){
+ show('How weights work',`<h3>Lower cost wins</h3><p>Gates count simple logic operations. Depth counts the most levels a signal must cross. Cost = gates × (1 + 0.15 × depth). This proxy does not measure silicon area, power or speed.</p>
+ <h3>Reward improvement</h3><p>Only passing designs cheaper than the reference qualify. Raise the fraction saved to 2.5 and multiply by 1, ¼ or ¹⁄₁₆ for the three cheapest distinct costs. Other designs earn zero.</p>
+ <h3>Share ties</h3><p>Divide a tier equally among distinct mapped fingerprints, then equally among miners with each fingerprint. Divide each raw score by the total to get its vote weight. If nobody qualifies, all weights stay zero.</p><p>Weights are rounded for display. Coordinated miners can still divide a winning share among their own identities.</p>`);
+}
+function proof(){
+ show('Testnet 723 · recorded vote',`<p><strong>15 December 2026 · 06:12:36.001 UTC</strong></p>
+ <p>One operator ran two registered miners locally on the FIR challenge. The owner validator (UID 0) froze both signed commitments before reveal. Both designs passed source and mapped checks on 4,197 inputs off chain.</p>
+ <p><strong>UID 1 · Baseline · 0%</strong><br>1,599 gates · depth 56 · cost 15,030.6</p>
+ <p><strong>UID 2 · Search · 100%</strong><br>1,133 gates · depth 46 · cost 8,950.7</p>
+ <p>Only Search improved on the reference, by 40.45%. The four local replay IDs and weights are separate.</p>
+ <h3>Finalized SetWeights · 8664249-0006</h3>
+ <p>UID 0 voted only for UID 2. The stored row was <code>Weights[723,0] = [(2,65535)]</code>. The chain records the vote. It establishes neither the circuit checks nor a payout.</p>
+ <p>Block 8,664,249<br><code>0x05e3c47474c0766d0b66741b34651a674d2d7ccc04d92aa8a177278c81e29c3c</code></p>
+ <p>From docs/TESTNET_PROOF.md · release 69e95b6. No live chain connection.</p><a target="_blank" rel="noopener noreferrer" href="https://github.com/williamwxz/rtlforge-subnet/blob/fa10f5c09d198b7b94fe36bd45b0f2a1a9709f8b/docs/TESTNET_PROOF.md">Read the verification steps when online ↗</a>`);
+}
+function guide(){
+ show('Try two replays',`<p>Start with all four miners on the FIR filter. A miner is a program that proposes hardware code. The validator checks whether the circuit works, then compares its cost.</p><p>Inspect Search and Optimizer. Search uses more gates but fewer levels, so its overall cost is lower.</p><p>Now uncheck Search and replay. Optimizer and Copy describe the same circuit under different names. They split the vote equally. Try the multiply-add task for an example that fails verification.</p><button onclick="rules()">Explore scoring →</button>`);
+}
+function sources(){
+ show('Evidence & next steps',`<p>Four local signed rounds · one operator · RTLForge fa10f5c · sealed-sampled-top3-v1. Each task uses its own shared set of private and boundary inputs. Inspect the task spec for its public seed.</p>
+ <p>The browser plays archived results and looks up production scores for the chosen subset. It runs no hardware code or cryptographic checks. Timing is illustrative. These results establish neither independent operators nor a cost advantage over centralized search.</p>
+ <h3>Build a better miner</h3><p>Open View spec and inspect the reference Verilog. Write a new implementation with the same ports and numeric behavior. Try combining the symmetric FIR inputs before multiplication. Compare the result with Search using the local validator.</p>
+ <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/williamwxz/rtlforge-subnet">Open the public repository when online ↗</a></p><p>Start with rtlforge/miner/solvers and docs/SEALED_ROUNDS.md. The replay uses demo/rounds.json and rtlforge/incentive/scoring.py.</p>`);
+}
+$('tabs').innerHTML=circuits.map(([title,,,,,path],i)=>`<button onclick="select(${i})">${icon(path)}${title}</button>`).join('');
+select(0);
+</script>
+</body>
+</html>
