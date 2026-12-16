@@ -10,6 +10,8 @@
 | Track | Track 1 — Build a Subnet |
 | Tagline | Miners compete to design smaller circuits. Validators test their Verilog and score the resulting logic. |
 | Repository and setup | https://github.com/williamwxz/rtlforge-subnet |
+| Public interactive replay | https://williamwxz.github.io/rtlforge-subnet/ |
+| Judge evidence | https://github.com/williamwxz/rtlforge-subnet/blob/main/docs/JUDGE_EVIDENCE.md |
 | Testnet NetUID | 723 |
 | Deployment evidence | https://github.com/williamwxz/rtlforge-subnet/blob/main/docs/TESTNET_PROOF.md |
 | Written pitch | https://github.com/williamwxz/rtlforge-subnet/blob/main/docs/GTM_PITCH.md |
@@ -31,6 +33,10 @@ On [15 December 2026 UTC](TESTNET_PROOF.md), one operator ran the owner validato
 
 Bittensor supplies a shared identity registry and records the vote. UID 0 signed `SetWeights` transaction `8664249-0006`, finalized with `[(2, 65535)]` for UID 2 alone. No miner payout or independent operation was demonstrated.
 
+In two [local checksum comparisons](JUDGE_EVIDENCE.md), EPFL mockturtle Paar beat the best of five on 1 of 28 tasks, and NetworkX matching beat the best of three on 5 of 24 different tasks. Each added a solver slot. One operator ran third-party code. These results do not demonstrate external adoption.
+
+In a [separate Ethernet study](ETHERNET_RESULTS.md), Search reduced post-route cell area against stock code by 9.2–9.6% on the generator and 3.6–3.8% on the checker. Against RTLForge’s tuned Optimizer, Search saved 0.06–0.18% on the generator and used 0.28–0.46% more on the checker. All 12 predictive layouts met 1.5 ns at one corner. Silicon performance remains unmeasured.
+
 In a [separate comparison](DIVERSITY_RESULTS.md), three additional programs under one operator improved 40 of 48 tasks. The average proxy gain was 17.7% including eight ties. A central selector matched every result with equal access. A network cost advantage remains unproved.
 
 ## Separate PID evidence
@@ -51,9 +57,10 @@ The initial scaffold came from RaoFoundation’s Bittensor subnet template (539b
 
 ## Evidence notes for the presenter
 
-- **[V3](DEMO_SCRIPT.md)** is private, 2:47, 1080p H.264/AAC with synthetic narration and captions. The graphics summarize the recorded vote. The browser footage shows a separate off-chain replay with four local miners and fresh private samples.
-- **Dashboard IDs differ.** Local UID 0 led with 83.92%. Local UID 2 matched the baseline. Local UIDs 1 and 3 shared matching credit at 8.04% each. The displayed reduction rounds to 40.5%.
-- **Checks at the release tree.** The [local suite](SEALED_ROUNDS.md) passed 120 tests and 42 subtests including experiments. [Release CI](https://github.com/williamwxz/rtlforge-subnet/actions/runs/49476486709/job/152309219667) collected 98 tests under `tests/`, with 97 passing, 42 subtests passing and one archived Yosys replay skipped.
+- **[V4.1 viewing guide](DEMO_SCRIPT.md)** covers the private 2:41.8 video with synthetic narration and captions. The [public browser replay](https://williamwxz.github.io/rtlforge-subnet/) shows archived local checks and sends no vote.
+- **Try the FIR example.** Start with all four miners. At 00:23.25 inspect Search. At 00:58.92 switch off Copy. Local 1 (Optimizer) goes from 8.04% to 16.08% while Local 0 (Search) retains 83.92%. Local 2 is Baseline. The separate registered Testnet round begins at 01:13.25.
+- **Benchmarks.** The checksum trials start at 01:33.80 and the Ethernet layouts at 02:05.75.
+- **Walkthrough source** `04d4208`. All 140 local tests and 42 subtests passed across the main suite, experiments and demo. [CI for that commit](https://github.com/williamwxz/rtlforge-subnet/actions/runs/49725849994) ran the main suite with 97 tests and 42 subtests passing. One replay required the archived Yosys revision and passed locally.
 - **Docker localnet** has its own [emission evidence](LOCALNET_PROOF.md) on NetUID 2.
 
 ## Owner checklist
@@ -62,6 +69,6 @@ The [public rules](https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hac
 
 - [ ] Confirm registration, eligibility, team name and roster (1–5 members, one team and project per participant). Check proposal and working-prototype checkpoint status in HackQuest.
 - [ ] Confirm any additional pre-existing work or awards and update the README and form together if needed.
-- [ ] Listen to the full video, especially “RTLForge” at 0:02 and “Verilog” at 0:51 and 1:39. Supply a judge-accessible demo file or URL in the format the form accepts and test access signed out.
+- [ ] Check the public replay signed out. Confirm the form’s video requirements before sharing the private walkthrough. If required, supply an approved judge-accessible file or link and verify access.
 - [ ] Recheck `btcli --network test subnet show 723` on submission day. Confirm the public repository links point to the reviewed revision and check CI and prototype instructions.
 - [ ] Paste the fields, disclosure and written pitch. Complete any account-only fields, review the preview and submit through HackQuest. Save the confirmation.

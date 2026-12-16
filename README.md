@@ -1,9 +1,15 @@
 # RTLForge
 
 [![RTLForge CI](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml/badge.svg)](https://github.com/williamwxz/rtlforge-subnet/actions/workflows/ci.yml)
-[MIT license](LICENSE) · [Testnet 723 evidence](docs/TESTNET_PROOF.md) · [Written pitch](docs/GTM_PITCH.md) · [V3 demo guide · 2:47](docs/DEMO_SCRIPT.md)
+[MIT license](LICENSE) · [Testnet 723 evidence](docs/TESTNET_PROOF.md) · [Written pitch](docs/GTM_PITCH.md) · [Try the interactive replay](https://williamwxz.github.io/rtlforge-subnet/) · [Judge evidence](docs/JUDGE_EVIDENCE.md) · [Private V4.1 viewing guide · 2:41.8](docs/DEMO_SCRIPT.md)
 
 **Which circuit should a hardware team take into layout?** RTLForge lets miners propose Verilog designs for the same job. A validator checks the answers and ranks the resulting logic. An engineer can inspect the code and shortlist designs before paying for physical layout.
+
+## Try the FIR replay in your browser
+
+[Start the replay](https://williamwxz.github.io/rtlforge-subnet/) with all four miners. Inspect **Search**, then switch off **Copy** and replay. Optimizer and Copy each had 8.04% because their circuits shared a fingerprint. Optimizer now gets the same combined 16.08%. Search keeps 83.92%.
+
+The browser uses [archived local designs and checks](demo/README.md). Changing the lineup selects recalculated weights without running new tests or sending a vote. Local 0 is Search and Local 2 is Baseline. The registered miners below use different IDs.
 
 ## FIR filter · 15 December 2026 UTC
 
@@ -16,7 +22,11 @@ On [Bittensor Testnet 723](docs/TESTNET_PROOF.md), the owner validator (UID 0) f
 
 **40.45% lower proxy cost on one filter.** Two inputs shared a coefficient of −254. Adding them first lets the circuit share a multiplication. Both the source and the exact gates scored passed the same 4,197 sampled inputs per design. This does not prove all-input correctness or measure physical power, timing or area.
 
-The [private V3 demo guide](docs/DEMO_SCRIPT.md) distinguishes this vote from a separate four-miner local replay. In the dashboard **UID 0 runs search and UID 2 is the baseline**. The replay sends no vote.
+## What changed with more solvers and physical layout?
+
+The [judge evidence guide](docs/JUDGE_EVIDENCE.md) separates two local checksum trials. EPFL mockturtle’s Paar method beat the best of five methods on 1 of 28 tasks. NetworkX matching beat the best of three on 5 of 24 different tasks. Each comparison added a solver slot. One operator ran the third-party code.
+
+In a [separate Ethernet study](docs/ETHERNET_RESULTS.md), Search reduced post-route cell area against stock code by 9.2–9.6% on the generator and 3.6–3.8% on the checker. Against RTLForge’s tuned Optimizer it saved just 0.06–0.18% on the generator and used **0.28–0.46% more** on the checker. All 12 predictive layouts met 1.5 ns at one operating corner. These estimates do not establish silicon performance.
 
 In a [separate experiment](docs/DIVERSITY_RESULTS.md), adding three programs under one operator improved the best proxy cost on 40 of 48 held-out tasks, averaging 17.7% including eight ties. A central selector with the same candidates matched every result. The experiment shows value in more methods without establishing a network cost advantage.
 
@@ -50,7 +60,7 @@ python3.12 -m venv .venv
 .venv/bin/rtlforge-dashboard --port 8080 --telemetry artifacts/judge.json
 ```
 
-Open [the dashboard](http://127.0.0.1:8080), select **fir_filter** and press **Run Live Epoch** for a new local challenge. Click a passing row to compare the Verilog and inspect the audit feed. To reproduce the V3 filter parameters, use the [fresh dashboard and fixed seed instructions](docs/DEMO_SCRIPT.md#replay-the-filter-locally) instead. Use only trusted local miners.
+Open [the dashboard](http://127.0.0.1:8080), select **fir_filter** and press **Run Live Epoch** for a new local challenge. Click a passing row to compare the Verilog and inspect the audit feed. To reproduce the public replay’s FIR parameters, use the [fresh dashboard and fixed seed instructions](docs/DEMO_SCRIPT.md#replay-the-filter-locally) instead. Use only trusted local miners.
 
 For the separate five-miner PID comparison, run `.venv/bin/python -m experiments.competition.hardened` on the pinned build. The [CI workflow](.github/workflows/ci.yml) runs Ruff and pytest on Ubuntu.
 
@@ -98,4 +108,4 @@ After these eight local rounds the normalized moving averages were 44.7% search,
 
 [2026 Bittensor Global Hackathon](https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon) · Track 1 — Build a Subnet.
 
-The initial scaffold used RaoFoundation’s Bittensor subnet template at `539b77c`. This repository replaced its legacy networking stack. Work during the hackathon includes the four challenge families, solvers, Bittensor 11 signed HTTP services, verifier, scoring, dashboard, localnet experiment and testnet deployment. Bittensor, Icarus Verilog and Yosys are existing dependencies. See the [submission summary](docs/HACKQUEST_SUBMISSION_DRAFT.md).
+The initial scaffold used RaoFoundation’s Bittensor subnet template at `539b77c`. This repository replaced its legacy networking stack. Work during the hackathon includes the four challenge families, solvers, Bittensor 11 signed HTTP services, verifier, scoring, dashboard, localnet experiment and testnet deployment. Bittensor, Icarus Verilog and Yosys are existing dependencies. See the [submission draft](docs/HACKQUEST_SUBMISSION_DRAFT.md).
